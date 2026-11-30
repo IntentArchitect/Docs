@@ -5,9 +5,21 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
+<!-- 5.4.5: covers publish/client/5.4.4..publish/client/5.4.5-pre.0 (77c1bac6fe, 2026-11-30). -->
+
+## Version 5.4.5
+
+This release fixes an error that could mark specs as failed when their health was checked.
+
+### Fixes in 5.4.5
+
+- Fixed: Checking the health of several specs at once, in the Specs panel or `verify-sdd`, could mark a spec as errored with "An item with the same key has already been added".
+
 <!-- 5.4.4: covers publish/client/5.4.3..publish/client/5.4.4-pre.0 (41d334aa12, 2026-11-26). -->
 
 ## Version 5.4.4
+
+_Released 2026-11-27._
 
 As we start focussing our efforts on 5.5, this release focuses on stability, responsiveness, with faster chat switching, streaming and large designers, alongside redesigned right-click menus across the app.
 
