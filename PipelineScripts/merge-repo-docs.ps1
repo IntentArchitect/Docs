@@ -9,6 +9,9 @@ param(
     [string]$moduleOutputFolder
 )
 
+# Suppress the Remove-Item/Copy-Item progress bars; they garble the terminal when it is resized.
+$ProgressPreference = 'SilentlyContinue'
+
 $ErrorActionPreference = "Stop"
 
 Write-Host "`$moduleFolderName=$moduleFolderName"

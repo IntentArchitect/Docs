@@ -163,9 +163,9 @@ uid: application-development.modelling.about-designers
 2. Clones all three module repositories (matching branch names when available, falling back to `development`)
 3. Runs `merge-repo-docs.ps1` for each module repository
 4. Builds the site with DocFX
-5. Syncs `_site/` to Azure Blob Storage (pre-production for feature branches, production for master/development)
+5. Deploys `_site/` to Cloudflare Workers Static Assets with `wrangler deploy` (production only, for `master` and module-triggered `development` builds)
 
-**Branch-Based Deployments**: Non-`master`/`development` branches deploy to pre-production storage with branch name as container prefix for preview environments.
+**Branch Builds**: Other branches still build and validate (including `-FailOnUnresolvedXref`) but do not deploy; there is no preview hosting.
 
 **Embedding Sync Pipeline**: `azure-pipelines-doc-sync.yml` runs on a nightly schedule for `master` and syncs `src` content into the OpenAI embedding store using `DocSyncEngine`.
 
@@ -187,5 +187,5 @@ uid: application-development.modelling.about-designers
 
 - **DocFX 2.78.5**: Installed via `dotnet tool install` (see `_install_tools.ps1`)
 - **Module Repositories**: Documentation content auto-merged from external repos during CI
-- **Azure Blob Storage**: Hosting target for compiled static site
+- **Cloudflare Workers Static Assets**: Hosting target for compiled static site (`wrangler.jsonc`, `src/_headers`)
 - **Markdig Extensions**: `attributes` and `advanced` extensions enabled for enhanced markdown

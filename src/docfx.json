@@ -25,6 +25,7 @@
       {
         "files": [
           "robots.txt",
+          "_headers",
           "favicon.ico",
           "logo.svg",
           "images/**",

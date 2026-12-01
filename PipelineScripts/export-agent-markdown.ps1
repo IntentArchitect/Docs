@@ -33,12 +33,12 @@
 
 .PARAMETER RootLlmsTxtPath
     When specified, write a domain-root llms.txt to this path in addition to the one inside
-    OutRoot. Set to the DocFX output folder so it is picked up by the existing blob sync.
+    OutRoot. Set to the DocFX output folder so it is picked up by the Cloudflare deployment.
     Example: _site/llms.txt
 
     The llms.txt specification requires the file to be served at the root of the subdomain
     (https://docs.intentarchitect.com/llms.txt), not at a sub-path. Because the pipeline
-    syncs _site/ to the blob container root, placing the file in _site/ achieves this.
+    deploys _site/ as the root of the site, placing the file in _site/ achieves this.
 
 .PARAMETER VerboseLogging
     When set, print detailed copy/rewrite activity.
@@ -54,6 +54,9 @@ param(
     [switch] $FailOnUnresolvedXref,
     [switch] $VerboseLogging
 )
+
+# Suppress the Remove-Item/Copy-Item progress bars; they garble the terminal when it is resized.
+$ProgressPreference = 'SilentlyContinue'
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -880,7 +883,7 @@ function Write-AgentToc {
 #   Writes a spec-compliant llms.txt to the domain root (e.g. _site/llms.txt).
 #   The llms.txt spec requires the file at the root of the subdomain so that AI
 #   agents can discover it at https://docs.intentarchitect.com/llms.txt.
-#   The pipeline's existing _site/ blob sync picks it up automatically.
+#   The pipeline's existing _site/ deployment picks it up automatically.
 # ---------------------------------------------------------------------------
 function Write-RootLlmsTxt {
     param([string] $OutputPath)
