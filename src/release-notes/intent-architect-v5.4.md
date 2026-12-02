@@ -18,7 +18,7 @@ This release focuses on chats and the Agents shell, with suggested prompts, per-
 
 To keep a conversation moving, suggested next prompts appear as chips above the chat composer after an Agent's reply. Pressing Enter in an empty composer sends the picked one.
 
-<!-- SCREENSHOT (capture on Windows via an agent, per the release-notes skill: demo solution ../Sample.Demo.eShop/intent/Demo.isln, maximised dark-theme window, composited capture). Subject: the AI chat pane after an Agent has replied, cropped to the chat pane, showing the Suggested prompts chips above the composer with one chip focused/picked. Annotate the chip row with Azure Blue #06C4FF boxes via the annotate-screenshot skill. Save as images/5.4.x/suggested-prompts.png and link it here above the Try it tip. -->
+![Suggested prompts above the chat composer](images/5.4.x/suggested-prompts.png)
 
 > [!TIP]
 > **Try it:** Ask an agent "describe the domain model", then press Enter in the empty composer to send the suggested prompt.
@@ -27,7 +27,7 @@ To keep a conversation moving, suggested next prompts appear as chips above the 
 
 To work on several folders or repositories in one chat, a chat can now be given extra folders. The agent can use them, and the Codebase Explorer, Solution Explorer, Source Control and search show them, with each root showing where it came from.
 
-<!-- SCREENSHOT (capture on Windows via an agent, per the release-notes skill: maximised dark-theme window, composited capture so webview content is included). Subject: the Agents shell or Solution Shell with the Solution Explorer showing an elaborate list of folders, each with its solutions beneath (use the eShop demo plus several added extra folders containing .isln files), and an in-progress chat (a turn actively running) selected beside it. Show the corner-mark source icons on the roots. Annotate with Azure Blue #06C4FF boxes via the annotate-screenshot skill. Save as images/5.4.x/chat-extra-folders.png and link it here above the Try it tip. -->
+![Add Folder in the chat composer, and the chat's extra folder and its solutions in the Solution Explorer](images/5.4.x/chat-extra-folders.png)
 
 > [!TIP]
 > **Try it:** Add a folder from a chat's composer (click `+` and choose **Add Folder**) or from the Codebase Explorer, then open the Solution Explorer to see the folder and its solutions.
