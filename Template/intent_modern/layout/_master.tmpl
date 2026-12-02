@@ -73,21 +73,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-lg" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand ia-brand" href="{{_rel}}index.html" aria-label="Intent Architect Documentation Home">
-            <svg class="ia-brand-mark" viewBox="0 0 50 50" width="28" height="28" aria-hidden="true">
-              <defs>
-                <linearGradient id="ia-nav-leg-r" x1="37.3567" y1="26.027" x2="37.2492" y2="48.8996" gradientUnits="userSpaceOnUse">
-                  <stop offset="0.2" class="ia-mark-dark-stop-1" />
-                  <stop offset="1" class="ia-mark-dark-stop-2" />
-                </linearGradient>
-                <linearGradient id="ia-nav-leg-l" x1="16.7569" y1="1.6696" x2="17.0105" y2="48.7427" gradientUnits="userSpaceOnUse">
-                  <stop offset="0.25" stop-color="#09C4FF" />
-                  <stop offset="1" stop-color="#0071C1" />
-                </linearGradient>
-              </defs>
-              <polyline fill="url(#ia-nav-leg-r)" points="25.2,32.9 36.6,23.8 49.3,49 33.2,49" />
-              <polyline fill="url(#ia-nav-leg-l)" points="25.1,0.9 33.2,16.8 16.9,49.1 0.7,49.1" />
-            </svg>
-            <span class="ia-brand-wordmark">INTENT ARCHITECT</span>
+            <img class="ia-brand-img ia-brand-light" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}images/logo.png{{/_appLogoPath}}" alt="{{_appName}}" height="21">
+            <img class="ia-brand-img ia-brand-dark" src="{{_rel}}{{{_appLogoPathDark}}}{{^_appLogoPathDark}}images/logo-dark.png{{/_appLogoPathDark}}" alt="{{_appName}}" height="21">
             <span class="ia-brand-badge">DOCS</span>
           </a>
 
