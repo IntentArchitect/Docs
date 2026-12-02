@@ -5,9 +5,70 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
+<!-- 5.4.6: covers publish/client/5.4.5..8ebabfd5fc (not yet tagged). -->
+
+## Version 5.4.6
+
+<!-- TODO: confirm narrative with the user. -->
+This release focuses on chats and the Agents shell, with suggested prompts, per-chat folders and solutions, alongside fixes for the AI Assistant and module installs.
+
+### Highlights in 5.4.6
+
+#### Suggested prompts
+
+To keep a conversation moving, suggested next prompts appear as chips above the chat composer after an Agent's reply. Pressing Enter in an empty composer sends the picked one.
+
+<!-- SCREENSHOT (capture on Windows via an agent, per the release-notes skill: demo solution ../Sample.Demo.eShop/intent/Demo.isln, maximised dark-theme window, composited capture). Subject: the AI chat pane after an Agent has replied, cropped to the chat pane, showing the Suggested prompts chips above the composer with one chip focused/picked. Annotate the chip row with Azure Blue #06C4FF boxes via the annotate-screenshot skill. Save as images/5.4.x/suggested-prompts.png and link it here above the Try it tip. -->
+
+> [!TIP]
+> **Try it:** Ask an agent "describe the domain model", then press Enter in the empty composer to send the suggested prompt.
+
+#### Extra folders in a chat
+
+To work on several folders or repositories in one chat, a chat can now be given extra folders. The agent can use them, and the Codebase Explorer, Solution Explorer, Source Control and search show them, with each root showing where it came from.
+
+<!-- SCREENSHOT (capture on Windows via an agent, per the release-notes skill: maximised dark-theme window, composited capture so webview content is included). Subject: the Agents shell or Solution Shell with the Solution Explorer showing an elaborate list of folders, each with its solutions beneath (use the eShop demo plus several added extra folders containing .isln files), and an in-progress chat (a turn actively running) selected beside it. Show the corner-mark source icons on the roots. Annotate with Azure Blue #06C4FF boxes via the annotate-screenshot skill. Save as images/5.4.x/chat-extra-folders.png and link it here above the Try it tip. -->
+
+> [!TIP]
+> **Try it:** Add a folder from a chat's composer (click `+` and choose **Add Folder**) or from the Codebase Explorer, then open the Solution Explorer to see the folder and its solutions.
+
+## Improvements in 5.4.6
+
+- Improvement: A chat's solution is now stored on the chat and can be set from the composer chip, the Solution tab and the plan card.
+- Improvement: A "Current Worktree" context in the Asset Repositories dialog holds repositories for a linked git worktree only, without being committed.
+- Improvement: AI agents can manage asset repositories with the new `run_solution_script` tool, and `getAssetRepositories` is available in `run_solution_query`.
+- Improvement: `install_or_update_modules` reports what each install changed.
+- Improvement: Software Factory runs wait for a module install on their application to finish.
+- Improvement: The "No solution in this folder" screen now shows in the Agents shell, and the Create Solution dialog can change its location within the open root folders.
+- Improvement: Nested Codebase roots are hidden in the Agents shell, as is the chat's own folder when it is inside another root.
+- Improvement: The Process Explorer has icons, heat colours, usage bars, a summary strip and a filter, and can record a 30 second CPU profile of a renderer from its row.
+- Improvement: The user menu has a single row of −, %, + and reset for zoom, which stays open while zooming.
+- Improvement: Custom agents are found in every solution folder in scope, and edits to an agent are picked up on the next turn.
+- Improvement: The `ensure-no-outstanding-changes` CLI command passes an `ensure-no-outstanding-changes` parameter to the Software Factory so modules can tell a CI check from an ordinary run.
+
+## Fixes in 5.4.6
+
+- Fixed: The AI Assistant failed with "File not found" in a folder with no `.isln` file.
+- Fixed: Binaries are now signed on Windows, preventing Windows Smart App Control from blocking them.
+- Fixed: Answering a question with "Other" now returns the answer to the Agent within its turn, and interrupts the turn at once when the entered value looks like a question.
+- Fixed: File references with a `?query` or `#fragment` stopped linking at the `?` or included the fragment in the path in chat, documents and the terminal.
+- Fixed: `read_spec` without a slug was slow in workspaces with many applications.
+- Fixed: A thin strip of the shell background showed beside chat and designer views at non-100% zoom, and views were briefly mis-sized after changing zoom.
+- Fixed: A first turn in a chat could ignore the permission mode shown on the chip.
+- Fixed: The Specs panel could throw an error when a spec folder was moved while it was being scanned.
+- Fixed: Software Factory runs could fail with `MissingOutputTargetException` when started during a module install.
+- Fixed: Choosing Don't Save during a module operation could leave a "metadata changed" dialog open.
+- Fixed: The sticky prompt pill could show an old prompt in a restored chat.
+- Fixed: Switching chats in the Agents shell removed and rebuilt every panel.
+- Fixed: Design packages could lose their updates when a designer reloaded.
+- Fixed: Concurrent first requests to the backend could fail with a 500 error.
+- Fixed: Solution preferences could fail to save when leaving the shell.
+
 <!-- 5.4.5: covers publish/client/5.4.4..publish/client/5.4.5-pre.0 (77c1bac6fe, 2026-11-30). -->
 
 ## Version 5.4.5
+
+_Released 2026-11-30._
 
 This release fixes an error that could mark specs as failed when their health was checked.
 
