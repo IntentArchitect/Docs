@@ -1,0 +1,654 @@
+function registerCshtmlRazor(hljs) {
+  if (hljs.getLanguage('cshtml-razor')) return;
+
+  hljs.registerLanguage('cshtml-razor', (() => {
+    'use strict';
+    return (n) => {
+      const e = 'built_in';
+      const s = {};
+      const a = { begin: '}', className: e, endsParent: !0 };
+      const i = { begin: '{', end: '}', contains: [n.QUOTE_STRING_MODE, 'self'] };
+      const r = n.COMMENT('@\\*', '\\*@', { relevance: 10 });
+      const g = {
+        begin: '@[A-Za-z0-9\\._:-]+',
+        returnBegin: !0,
+        end: '(\\r|\\n|<|\\s|"|\')',
+        subLanguage: 'csharp',
+        contains: [
+          { begin: '@', className: e },
+          { begin: '\\[', end: '\\]', skip: !0 },
+          { begin: '\\(', end: '\\)', skip: !0 },
+        ],
+        returnEnd: !0,
+      };
+      const t = {
+        begin: '[@]{0,1}<text>',
+        returnBegin: !0,
+        end: '</text>',
+        returnEnd: !0,
+        subLanguage: 'cshtml-razor',
+        contains: [
+          { begin: '[@]{0,1}<text>', className: e },
+          { begin: '</text>', className: e, endsParent: !0 },
+        ],
+      };
+      const c = {
+        begin: '@\\(',
+        end: '\\)',
+        returnBegin: !0,
+        returnEnd: !0,
+        subLanguage: 'csharp',
+        contains: [
+          { begin: '@\\(', className: e },
+          { begin: '\\(', end: '\\)', subLanguage: 'csharp', contains: [n.QUOTE_STRING_MODE, 'self', t] },
+          t,
+          { begin: '\\)', className: e, endsParent: !0 },
+        ],
+      };
+      const b = ((hljsInstance, extra) => {
+        const attrContainer = {
+          endsWithParent: !0,
+          illegal: /</,
+          relevance: 0,
+          contains: [
+            { className: 'attr', begin: '[A-Za-z0-9\\._:-]+', relevance: 0 },
+            {
+              begin: /=\\s*/,
+              relevance: 0,
+              contains: [{
+                className: 'string',
+                variants: [
+                  { begin: /"/, end: /"/, contains: extra },
+                  { begin: /'/, end: /'/, contains: extra },
+                  { begin: /[^\s"'=<>`]+/ },
+                ],
+              }],
+            },
+          ],
+        };
+        return [
+          { className: 'meta', begin: '<!DOCTYPE', end: '>', relevance: 10, contains: [{ begin: '\\[', end: '\\]' }] },
+          hljsInstance.COMMENT('<!--', '-->', { relevance: 10 }),
+          { begin: '<\\!\\[CDATA\\[', end: '\\]\\]>', relevance: 10 },
+          { className: 'meta', begin: /<\?xml/, end: /\?>/, relevance: 10 },
+          {
+            className: 'tag',
+            begin: '<style(?=\\s|>|$)',
+            end: '>',
+            keywords: { name: 'style' },
+            contains: [attrContainer],
+            starts: { end: '</style>', returnEnd: !0, subLanguage: ['css', 'xml'] },
+          },
+          {
+            className: 'tag',
+            begin: '<script(?=\\s|>|$)',
+            end: '>',
+            keywords: { name: 'script' },
+            contains: [attrContainer],
+            starts: { end: '</script>', returnEnd: !0, subLanguage: ['actionscript', 'javascript', 'handlebars', 'xml'] },
+          },
+          {
+            className: 'tag',
+            begin: '</?',
+            end: '/?>',
+            contains: [{ className: 'name', begin: /[^\/><\s]+/, relevance: 0 }, attrContainer],
+          },
+        ].concat(extra);
+      })(n, [g, c]);
+
+      const l = '^\\s*@(page|model|using|inherits|inject|layout)';
+      const u = {
+        begin: l + '[^\\r\\n{\\(]*$',
+        end: '$',
+        returnBegin: !0,
+        returnEnd: !0,
+        contains: [
+          { begin: l, className: e },
+          {
+            variants: [
+              { begin: '\\r|\\n', endsParent: !0 },
+              { begin: '\\s[^\\r\\n]+', end: '$' },
+              { begin: '$' },
+            ],
+            className: 'type',
+            endsParent: !0,
+          },
+        ],
+      };
+      const d = {
+        variants: [{ begin: '@\\{', end: '}' }, { begin: '@code\\s*\\{', end: '}' }],
+        returnBegin: !0,
+        returnEnd: !0,
+        subLanguage: 'csharp',
+        contains: [
+          { begin: '@(code\\s*)?\\{', className: e },
+          s,
+          { begin: '{', end: '}', contains: ['self'], skip: !0 },
+          a,
+        ],
+      };
+      const o = {
+        begin: '^\\s*@helper[\\s]*[^{]+[\\s]*{',
+        returnBegin: !0,
+        returnEnd: !0,
+        end: '}',
+        subLanguage: 'cshtml-razor',
+        contains: [{ begin: '@helper', className: e }, { begin: '{', className: e }, a],
+      };
+      const m = [
+        { begin: '@for[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@if[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@switch[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@while[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@using[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@lock[\\s]*\\([^{]+[\\s]*{', end: '}' },
+        { begin: '@foreach[\\s]*\\([^{]+[\\s]*{', end: '}' },
+      ];
+      const N = {
+        variants: m,
+        returnBegin: !0,
+        returnEnd: !0,
+        subLanguage: 'csharp',
+        contains: [
+          {
+            variants: m.map((x) => ({ begin: x.begin })),
+            returnBegin: !0,
+            contains: [
+              { begin: '@', className: e },
+              { variants: m.map((x) => ({ begin: x.begin.substr(1, x.begin.length - 2) })), subLanguage: 'csharp' },
+              { begin: '{', className: e },
+            ],
+          },
+          s,
+          {
+            variants: [
+              { begin: '}[\\s]*else\\sif[\\s]*\\([^{]+[\\s]*{' },
+              { begin: '}[\\s]*else[\\s]*{' },
+            ],
+            returnBegin: !0,
+            contains: [
+              { begin: '}', className: e },
+              {
+                variants: [
+                  { begin: '[\\s]*else\\sif[\\s]*\\([^{]+[\\s]*{' },
+                  { begin: '[\\s]*else[\\s]*' },
+                ],
+                subLanguage: 'csharp',
+              },
+              { begin: '{', className: e },
+            ],
+          },
+          i,
+          a,
+        ],
+      };
+      const h = {
+        begin: '@try[\\s]*{',
+        end: '}',
+        returnBegin: !0,
+        returnEnd: !0,
+        subLanguage: 'csharp',
+        contains: [
+          { begin: '@', className: e },
+          { begin: 'try[\\s]*{', subLanguage: 'csharp' },
+          {
+            variants: [
+              { begin: '}[\\s]*catch[\\s]*\\([^\\)]+\\)[\\s]*{' },
+              { begin: '}[\\s]*finally[\\s]*{' },
+            ],
+            returnBegin: !0,
+            contains: [
+              { begin: '}', className: e },
+              {
+                variants: [
+                  { begin: '[\\s]*catch[\\s]*\\([^\\)]+\\)[\\s]*' },
+                  { begin: '[\\s]*finally[\\s]*' },
+                ],
+                subLanguage: 'csharp',
+              },
+              { begin: '{', className: e },
+            ],
+          },
+          s,
+          i,
+          a,
+        ],
+      };
+      const p = '@section[\\s]+[a-zA-Z0-9]+[\\s]*{';
+      const v = [
+        u,
+        o,
+        d,
+        N,
+        {
+          begin: p,
+          returnBegin: !0,
+          returnEnd: !0,
+          end: '}',
+          subLanguage: 'cshtml-razor',
+          contains: [{ begin: p, className: e }, i, a],
+        },
+        {
+          begin: '@await ',
+          returnBegin: !0,
+          subLanguage: 'csharp',
+          end: '(\\r|\\n|<|\\s)',
+          contains: [{ begin: '@await ', className: e }, { begin: '[<\\r\\n]', endsParent: !0 }],
+        },
+        h,
+        { variants: [{ begin: '@@' }, { begin: '[a-zA-Z]+@' }], skip: !0 },
+        t,
+        r,
+        c,
+        { className: 'meta', begin: '<!DOCTYPE', end: '>', relevance: 10, contains: [{ begin: '\\[' }, { end: '\\]' }] },
+        { begin: '<\\!\\[CDATA\\[', end: '\\]\\]>', relevance: 10 },
+      ].concat(b);
+
+      [d, N, h].forEach((node) => {
+        const rest = v.filter((entry) => entry !== node);
+        const idx = node.contains.indexOf(s);
+        node.contains.splice(idx, 1, ...rest);
+      });
+
+      return {
+        aliases: ['cshtml', 'razor', 'razor-cshtml', 'cshtml-razor'],
+        contains: v,
+      };
+    };
+  })());
+}
+
+const LANG_LABELS = {
+  cs: 'C#',
+  csharp: 'C#',
+  'c#': 'C#',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  'cshtml-razor': 'Razor',
+  razor: 'Razor',
+  cshtml: 'Razor',
+  ps: 'PowerShell',
+  ps1: 'PowerShell',
+  powershell: 'PowerShell',
+  pwsh: 'PowerShell',
+  sh: 'Shell',
+  bash: 'Bash',
+  zsh: 'Shell',
+  cmd: 'CMD',
+  bat: 'Batch',
+  yml: 'YAML',
+  yaml: 'YAML',
+  json: 'JSON',
+  jsonc: 'JSONC',
+  xml: 'XML',
+  html: 'HTML',
+  css: 'CSS',
+  scss: 'SCSS',
+  sql: 'SQL',
+  dockerfile: 'Dockerfile',
+  plaintext: 'Text',
+  text: 'Text',
+};
+
+function initCopyrightYear() {
+  const yearEl = document.getElementById('ia-copyright-year');
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+}
+
+function initActiveTopNav() {
+  const path = window.location.pathname.toLowerCase();
+  document.querySelectorAll('.ia-top-nav .nav-link[data-nav-section]').forEach((link) => {
+    const section = link.getAttribute('data-nav-section');
+    if (section && path.includes('/' + section + '/')) {
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+}
+
+function initSearchShortcut() {
+  const kbd = document.getElementById('ia-search-kbd');
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  if (kbd) {
+    kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+  }
+
+  let slashActivatedAt = 0;
+
+  document.addEventListener('input', (e) => {
+    const searchInput = document.getElementById('search-query');
+    if (e.target === searchInput && slashActivatedAt && Date.now() - slashActivatedAt < 100) {
+      if (searchInput.value === '/') {
+        searchInput.value = '';
+      }
+      slashActivatedAt = 0;
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    const searchInput = document.getElementById('search-query');
+    if (!searchInput || searchInput.disabled) return;
+
+    const target = e.target;
+    const inEditable = target instanceof HTMLElement && (
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      target.isContentEditable
+    );
+
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (!inEditable && e.key === '/')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === '/') {
+        slashActivatedAt = Date.now();
+      }
+      window.requestAnimationFrame(() => {
+        searchInput.focus();
+        if (searchInput.value === '/') {
+          searchInput.value = '';
+        }
+        searchInput.select();
+      });
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+      searchInput.blur();
+    }
+  }, true);
+}
+
+function initCodeLanguageBadges() {
+  document.querySelectorAll('article pre > code').forEach((code) => {
+    if (code.classList.contains('lang-mermaid') || code.classList.contains('language-mermaid')) {
+      return;
+    }
+    const match = /\b(?:lang|language)-([^\s]+)/i.exec(code.className);
+    if (!match) return;
+    const raw = match[1].toLowerCase();
+    const label = LANG_LABELS[raw] || raw.toUpperCase();
+    const pre = code.closest('pre');
+    if (pre && !pre.hasAttribute('data-lang')) {
+      pre.setAttribute('data-lang', label);
+    }
+  });
+}
+
+function initResponsiveTables() {
+  document.querySelectorAll('article table').forEach((table) => {
+    if (table.classList.contains('docs-tiles') || table.closest('.ia-table-wrap')) {
+      return;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'ia-table-wrap';
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+}
+
+function initReadProgress() {
+  const bar = document.getElementById('ia-read-progress');
+  if (!bar) return;
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    if (maxScroll <= 120) {
+      bar.classList.remove('is-visible');
+      bar.style.setProperty('--ia-scroll-progress', '0');
+      return;
+    }
+    const y = window.scrollY || doc.scrollTop || 0;
+    const progress = Math.min(1, Math.max(0, y / maxScroll));
+    bar.style.setProperty('--ia-scroll-progress', progress.toFixed(4));
+    bar.classList.toggle('is-visible', y > 24);
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+function initAffixScrollSpy() {
+  const affix = document.getElementById('affix');
+  if (!affix) return;
+
+  const setup = () => {
+    const links = Array.from(affix.querySelectorAll('a[href^="#"]'));
+    if (links.length === 0) return false;
+
+    const entries = links
+      .map((link) => {
+        const id = decodeURIComponent(link.getAttribute('href').slice(1));
+        const heading = document.getElementById(id);
+        return heading ? { link, heading } : null;
+      })
+      .filter(Boolean);
+
+    if (entries.length === 0) return false;
+
+    const updateActive = () => {
+      const offset = 110;
+      let current = entries[0];
+      for (const entry of entries) {
+        if (entry.heading.getBoundingClientRect().top <= offset) {
+          current = entry;
+        } else {
+          break;
+        }
+      }
+      for (const entry of entries) {
+        entry.link.classList.toggle('ia-affix-active', entry === current);
+      }
+    };
+
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          ticking = false;
+          updateActive();
+        });
+      }
+    }, { passive: true });
+    updateActive();
+    return true;
+  };
+
+  if (setup()) return;
+
+  const observer = new MutationObserver(() => {
+    if (setup()) {
+      observer.disconnect();
+    }
+  });
+  observer.observe(affix, { childList: true, subtree: true });
+}
+
+function isZoomableImage(img) {
+  if (!(img instanceof HTMLImageElement)) return false;
+  if (
+    img.classList.contains('no-lightbox') ||
+    img.closest('.ia-overview .icon, .link-tiles, h1, h2, h3, h4, h5, h6, a:not(.featherlight-image)')
+  ) {
+    return false;
+  }
+  if (img.closest('.ia-hero-showcase')) return true;
+  if (img.complete && img.naturalWidth > 0 && img.naturalWidth <= 64 && img.naturalHeight <= 64) {
+    return false;
+  }
+  return true;
+}
+
+function initOffcanvasPolish() {
+  const offcanvasEl = document.getElementById('tocOffcanvas');
+  if (!offcanvasEl) return;
+
+  offcanvasEl.addEventListener('shown.bs.offcanvas', () => {
+    const closeBtn = offcanvasEl.querySelector('.ia-offcanvas-close');
+    if (closeBtn instanceof HTMLElement) {
+      closeBtn.focus({ preventScroll: true });
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && offcanvasEl.classList.contains('show')) {
+      const closeBtn = offcanvasEl.querySelector('[data-bs-dismiss="offcanvas"]');
+      if (closeBtn instanceof HTMLElement) {
+        closeBtn.click();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768 && offcanvasEl.classList.contains('show')) {
+      const closeBtn = offcanvasEl.querySelector('[data-bs-dismiss="offcanvas"]');
+      if (closeBtn instanceof HTMLElement) {
+        closeBtn.click();
+      }
+    }
+  }, { passive: true });
+}
+
+function initLightbox() {
+  const overlay = document.createElement('div');
+  overlay.className = 'ia-lightbox';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.setAttribute('aria-label', 'Image preview');
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'ia-lightbox-close';
+  closeBtn.setAttribute('aria-label', 'Close image preview');
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const previewImg = document.createElement('img');
+  previewImg.className = 'ia-lightbox-img';
+  previewImg.alt = '';
+
+  const caption = document.createElement('div');
+  caption.className = 'ia-lightbox-caption';
+
+  overlay.append(closeBtn, previewImg, caption);
+  document.body.appendChild(overlay);
+
+  let lastFocused = null;
+
+  const close = () => {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocused instanceof HTMLElement) {
+      lastFocused.focus();
+      lastFocused = null;
+    }
+  };
+
+  const open = (src, altText) => {
+    lastFocused = document.activeElement;
+    previewImg.src = src;
+    previewImg.alt = altText || '';
+    const cleanAlt = (altText || '').trim();
+    const showCaption = cleanAlt && cleanAlt.toLowerCase() !== 'alt text' && !cleanAlt.includes('/');
+    caption.textContent = showCaption ? cleanAlt : '';
+    caption.style.display = showCaption ? 'block' : 'none';
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    closeBtn.focus();
+  };
+
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+      close();
+    }
+  });
+
+  const markZoomable = (img) => {
+    if (isZoomableImage(img)) {
+      img.classList.add('ia-zoomable');
+    } else {
+      img.classList.remove('ia-zoomable');
+    }
+  };
+
+  document.querySelectorAll('article img').forEach((img) => {
+    if (img.complete) {
+      markZoomable(img);
+    } else {
+      img.addEventListener('load', () => markZoomable(img), { once: true });
+    }
+  });
+
+  const article = document.querySelector('article');
+  if (!article) return;
+
+  article.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const feather = target.closest('a.featherlight-image[data-featherlight]');
+    if (feather) {
+      e.preventDefault();
+      const targetSrc = feather.getAttribute('data-featherlight');
+      if (targetSrc) {
+        open(targetSrc, feather.getAttribute('title') || '');
+      }
+      return;
+    }
+
+    const img = target.closest('img');
+    if (img && isZoomableImage(img)) {
+      e.preventDefault();
+      open(img.currentSrc || img.src, img.getAttribute('alt') || '');
+    }
+  });
+}
+
+export default {
+  iconLinks: [
+    {
+      icon: 'globe2',
+      href: 'https://intentarchitect.com',
+      title: 'Intent Architect Website',
+    },
+    {
+      icon: 'github',
+      href: 'https://github.com/IntentArchitect',
+      title: 'Intent Architect on GitHub',
+    },
+  ],
+  anchors: {
+    visible: 'hover',
+    icon: '#',
+  },
+  showLightbox: () => false,
+  configureHljs: (hljs) => {
+    registerCshtmlRazor(hljs);
+  },
+  start: () => {
+    initCopyrightYear();
+    initActiveTopNav();
+    initSearchShortcut();
+    initCodeLanguageBadges();
+    initResponsiveTables();
+    initReadProgress();
+    initAffixScrollSpy();
+    initOffcanvasPolish();
+    initLightbox();
+  },
+};

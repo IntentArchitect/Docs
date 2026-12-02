@@ -1,0 +1,222 @@
+{{!Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.}}
+{{!include(/^public/.*/)}}
+{{!include(favicon.ico)}}
+{{!include(logo.svg)}}
+<!DOCTYPE html>
+<html {{#_lang}}lang="{{_lang}}"{{/_lang}}>
+  <head>
+    <meta charset="utf-8">
+    {{#redirect_url}}
+      <meta http-equiv="refresh" content="0;URL='{{redirect_url}}'">
+    {{/redirect_url}}
+    {{^redirect_url}}
+      <title>{{#title}}{{title}}{{/title}}{{^title}}{{>partials/title}}{{/title}} {{#_appTitle}}| {{_appTitle}} {{/_appTitle}}</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="{{#title}}{{title}}{{/title}}{{^title}}{{>partials/title}}{{/title}} {{#_appTitle}}| {{_appTitle}} {{/_appTitle}}">
+      {{#_description}}<meta name="description" content="{{_description}}">{{/_description}}
+      {{#description}}<meta name="description" content="{{description}}">{{/description}}
+      <link rel="icon" href="{{_rel}}{{{_appFaviconPath}}}{{^_appFaviconPath}}favicon.ico{{/_appFaviconPath}}">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+      <link rel="stylesheet" href="{{_rel}}public/docfx.min.css">
+      <link rel="stylesheet" href="{{_rel}}public/main.css">
+      {{#_mdPath}}<link rel="alternate" type="text/markdown" href="{{_rel}}docs-md/{{_mdPath}}">{{/_mdPath}}
+      <meta name="docfx:tocrel" content="{{_tocRel}}">
+      {{#_noindex}}<meta name="searchOption" content="noindex">{{/_noindex}}
+      {{#_noindex}}<meta name="robots" content="noindex">{{/_noindex}}
+      {{#_enableSearch}}<meta name="docfx:rel" content="{{_rel}}">{{/_enableSearch}}
+      {{#_disableNewTab}}<meta name="docfx:disablenewtab" content="true">{{/_disableNewTab}}
+      {{#_disableTocFilter}}<meta name="docfx:disabletocfilter" content="true">{{/_disableTocFilter}}
+      {{#docurl}}<meta name="docfx:docurl" content="{{docurl}}">{{/docurl}}
+      <meta name="loc:inThisArticle" content="{{__global.inThisArticle}}">
+      <meta name="loc:searchResultsCount" content="{{__global.searchResultsCount}}">
+      <meta name="loc:searchNoResults" content="{{__global.searchNoResults}}">
+      <meta name="loc:tocFilter" content="{{__global.tocFilter}}">
+      <meta name="loc:nextArticle" content="{{__global.nextArticle}}">
+      <meta name="loc:prevArticle" content="{{__global.prevArticle}}">
+      <meta name="loc:themeLight" content="{{__global.themeLight}}">
+      <meta name="loc:themeDark" content="{{__global.themeDark}}">
+      <meta name="loc:themeAuto" content="{{__global.themeAuto}}">
+      <meta name="loc:changeTheme" content="{{__global.changeTheme}}">
+      <meta name="loc:copy" content="{{__global.copy}}">
+      <meta name="loc:downloadPdf" content="{{__global.downloadPdf}}">
+
+      <script type="module" src="./{{_rel}}public/docfx.min.js"></script>
+
+      <script>
+        (() => {
+          const theme = localStorage.getItem('theme') || 'auto';
+          const resolved = theme === 'auto'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : theme;
+          document.documentElement.setAttribute('data-bs-theme', resolved);
+        })();
+      </script>
+
+      {{#_googleAnalyticsTagId}}
+      <script async src="https://www.googletagmanager.com/gtag/js?id={{_googleAnalyticsTagId}}"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', '{{_googleAnalyticsTagId}}');
+      </script>
+      {{/_googleAnalyticsTagId}}
+    {{/redirect_url}}
+  </head>
+
+  {{^redirect_url}}
+  <body class="tex2jax_ignore" data-layout="{{_layout}}{{layout}}" data-yaml-mime="{{yamlmime}}">
+    <header class="ia-header border-bottom">
+      {{^_disableNavbar}}
+      <nav id="autocollapse" class="navbar navbar-expand-lg" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand ia-brand" href="{{_rel}}index.html" aria-label="Intent Architect Documentation Home">
+            <svg class="ia-brand-mark" viewBox="0 0 50 50" width="28" height="28" aria-hidden="true">
+              <defs>
+                <linearGradient id="ia-nav-leg-r" x1="37.3567" y1="26.027" x2="37.2492" y2="48.8996" gradientUnits="userSpaceOnUse">
+                  <stop offset="0.2" class="ia-mark-dark-stop-1" />
+                  <stop offset="1" class="ia-mark-dark-stop-2" />
+                </linearGradient>
+                <linearGradient id="ia-nav-leg-l" x1="16.7569" y1="1.6696" x2="17.0105" y2="48.7427" gradientUnits="userSpaceOnUse">
+                  <stop offset="0.25" stop-color="#09C4FF" />
+                  <stop offset="1" stop-color="#0071C1" />
+                </linearGradient>
+              </defs>
+              <polyline fill="url(#ia-nav-leg-r)" points="25.2,32.9 36.6,23.8 49.3,49 33.2,49" />
+              <polyline fill="url(#ia-nav-leg-l)" points="25.1,0.9 33.2,16.8 16.9,49.1 0.7,49.1" />
+            </svg>
+            <span class="ia-brand-wordmark">INTENT ARCHITECT</span>
+            <span class="ia-brand-badge">DOCS</span>
+          </a>
+
+          <button class="btn btn-lg d-lg-none border-0 ia-nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navpanel">
+            <ul class="navbar-nav ia-top-nav me-lg-auto">
+              <li class="nav-item">
+                <a class="nav-link" data-nav-section="getting-started" href="{{_rel}}getting-started/get-the-application/get-the-application.html">Get Started</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-nav-section="how-to-guides" href="{{_rel}}how-to-guides/index.html">How-to Guides</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-nav-section="integrated-ai" href="{{_rel}}integrated-ai/overview/index.html">AI</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-nav-section="application-development" href="{{_rel}}application-development/applications-and-solutions/about-applications/about-applications.html">App Dev</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-nav-section="module-building" href="{{_rel}}module-building/overview/overview.html">Modules</a>
+              </li>
+            </ul>
+
+            <div id="navbar">
+              {{#_enableSearch}}
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="{{__global.search}}" autocomplete="off" aria-label="Search documentation">
+                <kbd class="ia-search-shortcut" id="ia-search-kbd" aria-hidden="true">Ctrl K</kbd>
+              </form>
+              {{/_enableSearch}}
+            </div>
+          </div>
+        </div>
+      </nav>
+      {{/_disableNavbar}}
+      <div class="ia-read-progress" id="ia-read-progress" aria-hidden="true"></div>
+    </header>
+
+    <main class="container-xxl">
+      {{^_disableToc}}
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Documentation</h5>
+            <button type="button" class="btn btn-sm ia-offcanvas-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+      {{/_disableToc}}
+
+      <div class="content">
+        <div class="actionbar">
+          {{^_disableToc}}
+          <button class="btn btn-sm ia-toc-mobile-btn d-md-none"
+              type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas"
+              aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-layout-sidebar-inset"></i>
+            <span>Menu</span>
+          </button>
+          {{/_disableToc}}
+
+          {{^_disableBreadcrumb}}
+          <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+          {{/_disableBreadcrumb}}
+
+          {{#_mdPath}}
+          <a class="ia-md-pill d-none d-sm-inline-flex" href="{{_rel}}docs-md/{{_mdPath}}" title="View clean Markdown for AI agents">
+            <i class="bi bi-markdown" aria-hidden="true"></i>
+            <span>Markdown</span>
+          </a>
+          {{/_mdPath}}
+        </div>
+
+        <article data-uid="{{uid}}">
+          {{!body}}
+        </article>
+
+        {{^_disableContribution}}
+        <div class="contribution d-print-none">
+          {{#sourceurl}}
+          <a href="{{sourceurl}}" class="edit-link"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{__global.improveThisDoc}}</a>
+          {{/sourceurl}}
+          {{^sourceurl}}{{#docurl}}
+          <a href="{{docurl}}" class="edit-link"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{__global.improveThisDoc}}</a>
+          {{/docurl}}{{/sourceurl}}
+        </div>
+        {{/_disableContribution}}
+
+        {{^_disableNextArticle}}
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+        {{/_disableNextArticle}}
+      </div>
+
+      {{^_disableAffix}}
+      <div class="affix">
+        <nav id="affix" aria-label="On this page"></nav>
+      </div>
+      {{/_disableAffix}}
+    </main>
+
+    {{#_enableSearch}}
+    <div class="container-xxl search-results" id="search-results"></div>
+    {{/_enableSearch}}
+
+    <footer class="ia-footer border-top text-secondary">
+      <div class="container-xxl ia-footer-inner">
+        <div class="ia-footer-copy">
+          {{{_appFooter}}}{{^_appFooter}}<span>Intent Architect Documentation</span>{{/_appFooter}}
+        </div>
+        <div class="ia-footer-links">
+          <a href="https://intentarchitect.com" target="_blank" rel="noopener noreferrer">intentarchitect.com</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/IntentArchitect/Intent.Docs" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span aria-hidden="true">·</span>
+          <a href="{{_rel}}llms.txt">llms.txt</a>
+          <span aria-hidden="true">·</span>
+          <a href="{{_rel}}introducing/getting-help.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+  {{/redirect_url}}
+</html>
