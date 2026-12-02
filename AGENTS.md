@@ -9,11 +9,11 @@ This is a DocFX-based documentation site for Intent Architect, published to http
 
 ## Architecture Overview
 
-**DocFX Static Site Generation**: The project uses DocFX 2.78.5 to convert Markdown files in `src/` into static HTML in `_site/`. The `src/docfx.json` configuration defines content sources, custom templates, and post-processors. All DocFX source content lives under `src/` so that repository tooling files (scripts, CI config, agent instructions) at the repo root are never published.
+**DocFX Static Site Generation**: The project uses DocFX 2.81.0 to convert Markdown files in `src/` into static HTML in `_site/`. The `src/docfx.json` configuration defines content sources, custom templates, and post-processors. All DocFX source content lives under `src/` so that repository tooling files (scripts, CI config, agent instructions) at the repo root are never published.
 
 **Multi-Repository Documentation Merge**: Module documentation is automatically pulled from three separate GitHub repositories (Intent.Modules, Intent.Modules.NET, Intent.Modules.Importers) via Azure Pipelines. The `PipelineScripts/merge-repo-docs.ps1` script finds all `README.md` files in module repositories (specifically in `/docs` folders), transforms them into the appropriate folder structure under `src/modules-*`, and generates corresponding `toc.yml` files.
 
-**Template and Post-Processing Customization**: The site uses the custom DocFX template at `src/Template/darkerfx_custom/` together with DocFX's `ExtractSearchIndex` post-processor configured in `src/docfx.json`.
+**Template and Post-Processing Customization**: The site uses DocFX's `modern` template customized at `Template/intent_modern/` together with DocFX's `ExtractSearchIndex` post-processor configured in `src/docfx.json`.
 
 ## Developer Workflows
 
@@ -175,7 +175,7 @@ uid: application-development.modelling.about-designers
 - `src/index.agent.md` - LLM-facing markdown index (clean twin of `src/index.md`). When `src/index.md` content or product narrative changes, update this file to match.
 - `src/` - All documentation content organized by topic folders
 - `src/*/toc.yml` - Table of contents for navigation hierarchy
-- `Template/darkerfx_custom/` - Custom DocFX theme (layout, styles, partials, plugins)
+- `Template/intent_modern/` - Custom DocFX theme extending `modern` (layout, styles, scripts)
 - `.agents/skills/` - Skill definitions and agent guidance files; AI agents should check here when looking for repository-specific skills or workflow instructions
 - `azure-pipelines-doc-sync.yml` - Nightly embedding synchronization pipeline
 - `doc-sync-settings.json` - Configuration used by documentation sync tooling
@@ -185,7 +185,7 @@ uid: application-development.modelling.about-designers
 
 ## External Dependencies
 
-- **DocFX 2.78.5**: Installed via `dotnet tool install` (see `_install_tools.ps1`)
+- **DocFX 2.81.0**: Installed via `dotnet tool install` (see `_install_tools.ps1`)
 - **Module Repositories**: Documentation content auto-merged from external repos during CI
 - **Cloudflare Workers Static Assets**: Hosting target for compiled static site (`wrangler.jsonc`, `src/_headers`)
 - **Markdig Extensions**: `attributes` and `advanced` extensions enabled for enhanced markdown

@@ -173,7 +173,7 @@ steps:
   - template: PipelineScripts/templates/merge-modules.steps.yml
 
   - pwsh: |
-      dotnet tool install docfx --version 2.78.5
+      dotnet tool install docfx --version 2.81.0
     displayName: 'dotnet tool install docfx'
 
   - pwsh: ./_build.ps1 -BaseUrl '$(agentMarkdownBaseUrl)' -FailOnUnresolvedXref
