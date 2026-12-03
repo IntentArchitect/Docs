@@ -96,7 +96,7 @@ Work autonomously from here. Ask nothing more unless a house rule says to.
    - Annotate with `.agents/skills/annotate-screenshot`.
    - Only then copy it into the page's `images/`.
    - Native OS menus and dialogs go on the human-capture list. Carry on without them.
-5. **Write.** Write the guide with the approved opening and title, then any approved supporting pages and line-level fixes. Update `src/how-to-guides/toc.yml` (alphabetical) and `src/how-to-guides/index.md` (one link line in the agreed pattern).
+5. **Write.** Write the guide with the approved opening and title, in the customer-facing voice of house rules §2b, then any approved supporting pages and line-level fixes. Update `src/how-to-guides/toc.yml` (alphabetical) and `src/how-to-guides/index.md` (one link line in the agreed pattern).
 6. **Verify** (house rules §9):
    - `_build.ps1` with no new warnings;
    - every `xref:` resolves;

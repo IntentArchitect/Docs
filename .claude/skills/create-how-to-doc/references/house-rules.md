@@ -15,7 +15,7 @@ These rules bind every guide written with the `create-how-to-doc` skill. They co
 - **The opening has its own method: see §2a.** It was the hardest part of the first guide, so do it before anything else.
 - **Relevance filter.** Include a fact only if a typical reader doing this task would act differently because of it. Leave out internal mechanics, discovery rules, rare edge cases and design trivia. When in doubt, leave it out and list it under "Left out" in the report. Adding something back is cheap; deleting irrelevant content cost several review rounds.
 - **No "Before you start" section.** If something genuinely blocks the reader, put a `> [!NOTE]` at the step where they'd hit it.
-- **Limitations: only limits a reader will actually hit while doing this task.** At most about three, each saying what to do instead. Don't dress design facts up as limitations. If there are none, there's no section.
+- **Limitations: only limits a reader will actually hit while doing this task.** At most about three, each saying what to do instead. Don't dress design facts up as limitations. If there are none, there's no section. Phrase each one as a step to take, never as a product shortcoming (see §2b).
 - **No version numbers anywhere.** The docs assume the latest stable release. Ignore the "introduced in" notes you'll see on some older pages.
 - **Put a nuanced scenario in one place only.** It belongs in the guide that's about it. Anywhere else, use a `> [!TIP]` with a link.
 - **Explain an unfamiliar concept in a sentence or two where it's first needed,** then link out. Many users new to AI don't know what a Git worktree is, for example.
@@ -78,6 +78,19 @@ It uses Intent internals (model, generated code) and only covers changing code, 
 It puts the reader's need first, covers both uses, assumes no setup, and has no internals.
 
 **Landing page:** the intro is "Each guide here shows you how to do one thing in Intent Architect, in a short set of steps." Each guide's link line follows the pattern `- [Title](xref:…) - <what the reader gets, in the opening's voice>`.
+
+## 2b. Customer-facing voice (read before writing anything)
+
+These pages are for customers adopting the product, often while they're still deciding whether to. Every page helps sell it. The first draft of "Bring an existing codebase into Intent Architect" read like an engineering report, and Joel rejected it outright. It listed product gaps, a section called "Slow on a big codebase, and different on every run", an inventory of files the run writes, and bullets that read like a spec.
+
+- **Lead with the value, in the product's own words.** Before writing, read the key concepts in `src/index.md` and the matching `src/key-concepts/` page, and use their terms: living design blueprints, an always-accurate visualisation of the design, reliable architectural guardrails, deterministic enforcement. Say what the reader gets before how it works.
+- **Agentic first: the reader directs, the AI does the work.** Intent Architect is a platform for directing and governing AI. The main path is always the reader asking the agent, and the agent changing the code and the model, running the Software Factory, building and testing, with the drift engine and the other guardrails governing it. Never make manual operation (pressing F5, running a task, editing a designer by hand) a step in the main story. Mention a manual control only as an aside, if at all. Joel: a guide that starts the drift check with "press F5" is like telling someone who bought a car to release the handbrake and push it.
+- **Never document product deficits.** That means no engine bugs, nothing the product "can't read yet", no unsupported cases, no prerelease status, no internal quirks or side effects (a rewritten project GUID, stray files an agent cleans up), and no constructs a designer can't state yet. Where the product covers a gap through extension, say what the reader can do: extend and enforce their own modelling, or adapt the standard modelling to their patterns. Gaps belong in the report's **Product feedback**, never on the page.
+- **Set expectations positively, and honestly.** Not "slow" or "different on every run", but "works through your system one application at a time, so you can carry on while it runs" and "picks up where it left off". A real time from the sample run helps.
+- **Write for people, not robots.** Don't turn a skill's phases, scope rows, file inventories or progress tables into reader-facing lists. Describe outcomes in plain words. Keep bullets short and outcome-led: if a bullet needs a semicolon or a parenthesis to be complete, it's a line of spec, not a benefit. Never send the reader to an agent's working files (a skill's `PROGRESS.md`, logs, caches): they're the agent's bookkeeping, not the product.
+- **The intro reads as one piece.** Each paragraph after the opening follows on from it: what happens, what the reader gets next, then the sample the guide uses. Never a roadmap sentence bolted on after a hook.
+- **Workarounds are steps, not limitations.** If the reader must do things in a particular order (create the solution first), write the instruction, not what breaks otherwise.
+- **Check screenshots for the same things.** Crop or mask engine bugs, prerelease notes, version numbers and internal quirks in a chat answer or a dialog.
 
 ## 3. Reference and concept pages
 

@@ -1,6 +1,8 @@
 items:
   - name: Make your first change
     href: make-your-first-change/make-your-first-change.md
+  - name: Bring in an existing codebase
+    href: bring-in-an-existing-codebase/bring-in-an-existing-codebase.md
   - name: Use Claude Code, Cursor or Copilot
     href: use-claude-code-cursor-or-copilot/use-claude-code-cursor-or-copilot.md
   - name: Ask the AI Assistant

@@ -1,4 +1,7 @@
 items:
+  - name: Existing Codebases
+    href: existing-codebases/existing-codebases.md
+
   - name: Manage Agents
     href: manage-agents/manage-agents.md
 
