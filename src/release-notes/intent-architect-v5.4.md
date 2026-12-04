@@ -5,11 +5,26 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
+<!-- 5.4.7: covers publish/client/5.4.6..1eb1399508 (not yet tagged). -->
+
+## Version 5.4.7
+
+This release is a small maintenance update, fixing a designer save failure triggered by AI scripts and removing a vulnerable dependency.
+
+> [!NOTE]
+> Earlier versions of Intent Architect included `Microsoft.Bcl.Memory` 9.0.4, which is affected by [CVE-2026-26127](https://github.com/advisories/GHSA-73j8-2gch-69rq), a denial of service vulnerability in decoding malformed Base64Url input. Intent Architect was not affected: it doesn't use the affected functionality, it isn't a network service that accepts input from other parties, and the worst outcome would have been a crash of the local application. 5.4.7 removes the package so that security scanning products no longer report it.
+
+### Fixes in 5.4.7
+
+- Fixed: `Microsoft.Bcl.Memory` 9.0.4 is no longer included, so security scanning products no longer report CVE-2026-26127.
+- Fixed: A script such as `setType({ typeId })` could make every later save of a designer fail with an unreadable "[object Object]" error, and an unattended save could open an alert that blocked all further AI designer tools.
+
 <!-- 5.4.6: covers publish/client/5.4.5..8ebabfd5fc (not yet tagged). -->
 
 ## Version 5.4.6
 
-<!-- TODO: confirm narrative with the user. -->
+_Released 2026-12-03._
+
 This release focuses on chats and the Agents shell, with suggested prompts, per-chat folders and solutions, alongside fixes for the AI Assistant and module installs.
 
 ### Highlights in 5.4.6
@@ -32,7 +47,7 @@ To work on several folders or repositories in one chat, a chat can now be given 
 > [!TIP]
 > **Try it:** Add a folder from a chat's composer (click `+` and choose **Add Folder**) or from the Codebase Explorer, then open the Solution Explorer to see the folder and its solutions.
 
-## Improvements in 5.4.6
+### Improvements in 5.4.6
 
 - Improvement: A chat's solution is now stored on the chat and can be set from the composer chip, the Solution tab and the plan card.
 - Improvement: A "Current Worktree" context in the Asset Repositories dialog holds repositories for a linked git worktree only, without being committed.
@@ -46,7 +61,7 @@ To work on several folders or repositories in one chat, a chat can now be given 
 - Improvement: Custom agents are found in every solution folder in scope, and edits to an agent are picked up on the next turn.
 - Improvement: The `ensure-no-outstanding-changes` CLI command passes an `ensure-no-outstanding-changes` parameter to the Software Factory so modules can tell a CI check from an ordinary run.
 
-## Fixes in 5.4.6
+### Fixes in 5.4.6
 
 - Fixed: The AI Assistant failed with "File not found" in a folder with no `.isln` file.
 - Fixed: Binaries are now signed on Windows, preventing Windows Smart App Control from blocking them.
