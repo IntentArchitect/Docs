@@ -97,7 +97,7 @@ The same guardrail covers changes made outside the AI. When we added a `Phone` p
 ![The agent adding Phone to the Customer entity and the check coming back clean](images/fix-drift.png)
 
 > [!TIP]
-> Drift says the design and the code disagree, not which one is right.
+> Drift says the design and the code disagree, not which one is right. Whoever made the change knows that. When it's the agent's own change, it fixes whichever side is wrong.
 
 ## Related articles
 
