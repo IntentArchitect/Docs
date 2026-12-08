@@ -23,8 +23,6 @@ This document lists every built-in tool, what it does, and where it makes sense 
 | Patch a block inside a file                | `patch_file`                                                    |
 | Delete a file                              | `delete_code_file`                                              |
 | Apply staged changes to disk               | `apply_staged_file_changes`                                     |
-| Build a .NET project                       | `dotnet_build`                                                  |
-| Run .NET tests                             | `dotnet_test`                                                   |
 | Run a configured task                      | `run_task`                                                      |
 | Read the Intent designer model             | `get_designer_model_snapshot`                                   |
 | Read details for a model element           | `get_designer_element_details`                                  |
@@ -57,7 +55,7 @@ This document lists every built-in tool, what it does, and where it makes sense 
 Tools aren't tied to a specific context - `coding` and `modeling` agents can pick from the same toolbox. In practice, certain tools only make sense in certain contexts:
 
 - **Designer tools** (`get_designer_*`, `find_designer_elements`, `apply_change_*`, `execute_designer_element_action`, `run_software_factory`) work against the Intent model, so they belong in **modeling** agents.
-- **File-mutation tools** (`write_file`, `patch_file`, `delete_code_file`, `apply_staged_file_changes`, `dotnet_build`, `dotnet_test`, `run_task`) operate on the application's output codebase, so they belong in **coding** agents.
+- **File-mutation tools** (`write_file`, `patch_file`, `delete_code_file`, `apply_staged_file_changes`, `run_task`) operate on the application's output codebase, so they belong in **coding** agents.
 - **File-search tools** (`grep`, `glob`, `read_file`, `list_directory`, `get_project_overview`, `search_files`) operate on the application's output codebase and work in both contexts.
 - **Conversation tools** (`ask_user_question`, `todo_update`, `use_skill`) work in any context.
 - **Plan-mode tools** (`write_plan`, `implement_plan`) are only meaningful for planning agents.

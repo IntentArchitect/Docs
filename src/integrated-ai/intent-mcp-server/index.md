@@ -25,7 +25,7 @@ Those instructions list the built-in skills an external agent can carry out with
 
 ## Example: Building a feature with Claude Code
 
-Suppose you are working on a .NET solution managed by Intent Architect and you ask Claude Code:
+Suppose you are working on a solution managed by Intent Architect and you ask Claude Code:
 
 > "Make this a basic online ordering system with typical endpoints, also include an endpoint to get basic stats of orders for a customer."
 

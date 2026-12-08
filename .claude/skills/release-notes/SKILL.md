@@ -132,7 +132,7 @@ Every highlight (each `###` feature section in an `X.Y.0` section, and each entr
 - If the feature is always on, say so and give something to do to see it: "It's always on. Ask an agent to … then click …".
 - Link docs with `xref:` only when a setup step or option needs it.
 - Don't invent steps. Confirm the path against the commits or the app, and ask the user if unsure.
-- Examples a reader could run in a prompt (agent prompts, sample content) must suit the eShop sample solution (`../Sample.Demo.eShop`), not Intent Architect itself, e.g. "mock up an order history screen for the eShop".
+- Never mention the eShop (or any sample solution) in a "Try it" tip. Tips are generic: a prompt a reader could give about whatever solution they have open, e.g. "describe the domain model" or "mock up an order history screen". (The eShop is only for screenshots, below.)
 - Improvements and Fixes bullets don't get one.
 
 ## Screenshots
