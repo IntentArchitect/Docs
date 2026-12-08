@@ -43,6 +43,7 @@
     "dest": "../_site",
     "globalMetadata": {
       "_disableToc": false,
+      "_disableContribution": true,
       "_appTitle": "Intent Architect",
       "_appName": "Intent Architect",
       "_enableSearch": true,

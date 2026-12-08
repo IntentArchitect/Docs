@@ -649,27 +649,6 @@ body:not([data-search])[data-layout="conceptual"] > main > .content {
   color: var(--ia-accent);
 }
 
-.ia-md-pill {
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--ia-text-muted);
-  background: var(--ia-bg-subtle);
-  border: 1px solid var(--ia-border);
-  border-radius: 999px;
-  padding: 0.2rem 0.65rem;
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.ia-md-pill:hover {
-  color: var(--ia-accent);
-  border-color: var(--ia-accent-border);
-  background: var(--ia-accent-soft);
-}
-
 /* ============================================================================
    Article Typography & Elements
    ============================================================================ */
@@ -1209,32 +1188,13 @@ pre.mermaid {
 }
 
 /* ============================================================================
-   Contribution, Next/Prev Article & Footer
+   Next/Prev Article & Footer
    ============================================================================ */
-
-.contribution {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-}
-
-.contribution .edit-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ia-text-muted);
-  text-decoration: none;
-}
-
-.contribution .edit-link:hover {
-  color: var(--ia-accent);
-}
 
 .next-article {
   gap: 1rem;
   border-color: var(--ia-border) !important;
-  margin-top: 1.5rem !important;
+  margin-top: 2.5rem !important;
   padding-top: 1.5rem !important;
   padding-bottom: 1rem;
 }

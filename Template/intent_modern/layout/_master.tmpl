@@ -148,29 +148,11 @@
           {{^_disableBreadcrumb}}
           <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
           {{/_disableBreadcrumb}}
-
-          {{#_mdPath}}
-          <a class="ia-md-pill d-none d-sm-inline-flex" href="{{_rel}}docs-md/{{_mdPath}}" title="View clean Markdown for AI agents">
-            <i class="bi bi-markdown" aria-hidden="true"></i>
-            <span>Markdown</span>
-          </a>
-          {{/_mdPath}}
         </div>
 
         <article data-uid="{{uid}}">
           {{!body}}
         </article>
-
-        {{^_disableContribution}}
-        <div class="contribution d-print-none">
-          {{#sourceurl}}
-          <a href="{{sourceurl}}" class="edit-link"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{__global.improveThisDoc}}</a>
-          {{/sourceurl}}
-          {{^sourceurl}}{{#docurl}}
-          <a href="{{docurl}}" class="edit-link"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{__global.improveThisDoc}}</a>
-          {{/docurl}}{{/sourceurl}}
-        </div>
-        {{/_disableContribution}}
 
         {{^_disableNextArticle}}
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
