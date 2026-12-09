@@ -731,20 +731,6 @@ article h4 {
   margin-bottom: 0.5rem;
 }
 
-/* Constrain editorial prose measure without limiting tables, code, or tile grids */
-article > p,
-article > ul,
-article > ol,
-article > blockquote,
-article > .alert {
-  max-width: 76ch;
-}
-
-article > p:has(> img),
-article > p:has(> img) + p:has(> em:only-child) {
-  max-width: 100%;
-}
-
 article a {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -1095,9 +1081,13 @@ article table tbody tr:hover td {
    Images, Captions, Videos & Mermaid Diagrams
    ============================================================================ */
 
-article p:has(> img:only-child) > img,
+article p > img,
+article p > a:only-child > img,
+article li > img,
 article figure > img {
   display: block;
+  max-width: 100%;
+  height: auto;
   margin: 1.25rem auto 0.5rem;
   border-radius: 10px;
   border: 1px solid var(--ia-border);
@@ -1105,7 +1095,9 @@ article figure > img {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-article p:has(> img:only-child) > img:hover,
+article p > img:hover,
+article p > a:only-child > img:hover,
+article li > img:hover,
 article figure > img:hover {
   box-shadow: var(--ia-shadow-lg);
 }
@@ -1114,12 +1106,36 @@ article img.ia-zoomable {
   cursor: zoom-in;
 }
 
+article p > img + br {
+  display: none;
+}
+
+article p > img + em,
+article p > img + br + em {
+  display: block;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ia-text-muted);
+  margin-top: 0.15rem;
+}
+
 article p:has(> img) + p:has(> em:only-child) {
   text-align: center;
   font-size: 0.85rem;
   color: var(--ia-text-muted);
-  margin-top: -0.15rem;
+  margin-top: -0.25rem;
   margin-bottom: 1.5rem;
+}
+
+article p > video,
+article > video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto 1.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--ia-border);
+  box-shadow: var(--ia-shadow-md);
 }
 
 /* Embedded YouTube / Responsive Video Frame */
