@@ -299,20 +299,12 @@ function initCopyrightYear() {
   }
 }
 
-function initActiveTopNav() {
-  const path = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.toLowerCase();
-  document.querySelectorAll('.ia-top-nav .nav-link[data-nav-section]').forEach((link) => {
-    const section = link.getAttribute('data-nav-section');
-    const isMatch =
-      (section && path.includes('/' + section + '/')) ||
-      (section === 'getting-started' && path.includes('/introducing/installation-guide')) ||
-      (section === 'key-concepts' && hash === '#key-concepts' && (path.endsWith('/index.html') || path.endsWith('/')));
-    if (isMatch) {
-      link.classList.add('is-active');
-      link.setAttribute('aria-current', 'page');
-    }
-  });
+function normalizeDocfxPath(pathname) {
+  return pathname
+    .replace(/\/index\.html$/gi, '/')
+    .replace(/\.html$/gi, '')
+    .replace(/\/$/gi, '')
+    .toLowerCase();
 }
 
 function initSearchShortcut() {
@@ -655,41 +647,37 @@ function initLightbox() {
   });
 }
 
-function initScopedNextArticle() {
-  const container = document.getElementById('nextArticle');
+function initTocNavigation() {
   const tocrelMeta = document.querySelector('meta[name="docfx:tocrel"]');
-  if (!container || !tocrelMeta) return;
+  if (!tocrelMeta) return;
 
   const tocrel = tocrelMeta.getAttribute('content');
   if (!tocrel) return;
 
   const tocJsonUrl = new URL(tocrel.replace(/\.html$/i, '.json'), window.location.href);
-  const currentPathKey = (window.location.origin + window.location.pathname).toLowerCase();
-  const prevLabel = document.querySelector('meta[name="loc:prevArticle"]')?.getAttribute('content') || 'Previous';
-  const nextLabel = document.querySelector('meta[name="loc:nextArticle"]')?.getAttribute('content') || 'Next';
+  const currentPathKey = normalizeDocfxPath(window.location.pathname);
 
-  const toPathKey = (href) => {
+  const resolveTocUrl = (href, base = tocJsonUrl) => {
     try {
-      const url = new URL(href, tocJsonUrl);
-      return (url.origin + url.pathname).toLowerCase();
+      const url = new URL(href, base);
+      return {
+        href: url.href,
+        pathKey: normalizeDocfxPath(url.pathname),
+        hash: url.hash.toLowerCase(),
+      };
     } catch {
       return null;
-    }
-  };
-
-  const hasHash = (href) => {
-    try {
-      return Boolean(new URL(href, tocJsonUrl).hash);
-    } catch {
-      return false;
     }
   };
 
   const treeContainsPath = (items, targetKey) => {
     if (!Array.isArray(items)) return false;
     for (const item of items) {
-      if (item.href && !hasHash(item.href) && toPathKey(item.href) === targetKey) {
-        return true;
+      if (item.href) {
+        const info = resolveTocUrl(item.href);
+        if (info && !info.hash && info.pathKey === targetKey) {
+          return true;
+        }
       }
       if (item.items && treeContainsPath(item.items, targetKey)) {
         return true;
@@ -701,15 +689,15 @@ function initScopedNextArticle() {
   const flattenSection = (items, out = [], seen = new Set()) => {
     if (!Array.isArray(items)) return out;
     for (const item of items) {
-      if (item.href && !hasHash(item.href)) {
-        const key = toPathKey(item.href);
-        const coveredByDescendant = item.items && treeContainsPath(item.items, key);
-        if (key && !coveredByDescendant && !seen.has(key)) {
-          seen.add(key);
+      if (item.href) {
+        const info = resolveTocUrl(item.href);
+        const coveredByDescendant = info && item.items && treeContainsPath(item.items, info.pathKey);
+        if (info && !info.hash && !coveredByDescendant && !seen.has(info.pathKey)) {
+          seen.add(info.pathKey);
           out.push({
             name: item.name || '',
-            href: new URL(item.href, tocJsonUrl).href,
-            key,
+            href: info.href,
+            pathKey: info.pathKey,
           });
         }
       }
@@ -718,6 +706,28 @@ function initScopedNextArticle() {
       }
     }
     return out;
+  };
+
+  const updateActiveTopNav = (rootSection) => {
+    const activeSectionName = rootSection?.name?.trim().toLowerCase() || '';
+    const currentHash = window.location.hash.toLowerCase();
+    document.querySelectorAll('.ia-top-nav .nav-link[data-toc-section]').forEach((link) => {
+      const targetSection = (link.getAttribute('data-toc-section') || '').trim().toLowerCase();
+      let isMatch = Boolean(activeSectionName && targetSection === activeSectionName);
+      if (!isMatch && currentHash) {
+        const linkHref = link.getAttribute('href');
+        const info = linkHref ? resolveTocUrl(linkHref, window.location.href) : null;
+        if (info && info.pathKey === currentPathKey && info.hash === currentHash) {
+          isMatch = true;
+        }
+      }
+      link.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
   };
 
   const createNavBlock = (type, label, entry) => {
@@ -744,41 +754,54 @@ function initScopedNextArticle() {
     return wrapper;
   };
 
+  const nextContainer = document.getElementById('nextArticle');
+  const prevLabel = document.querySelector('meta[name="loc:prevArticle"]')?.getAttribute('content') || 'Previous';
+  const nextLabel = document.querySelector('meta[name="loc:nextArticle"]')?.getAttribute('content') || 'Next';
+
   let tocData = null;
+  let rootSection = null;
 
-  const observer = new MutationObserver(() => {
-    apply();
-  });
+  const observer = nextContainer
+    ? new MutationObserver(() => {
+        applyNextArticle();
+      })
+    : null;
 
-  const apply = () => {
-    if (!tocData) return;
-    const rootItems = Array.isArray(tocData.items) ? tocData.items : [];
-    const rootSection = rootItems.find((item) => treeContainsPath([item], currentPathKey));
+  function applyNextArticle() {
+    if (!nextContainer || !tocData) return;
     if (!rootSection) {
-      observer.disconnect();
+      observer?.disconnect();
       return;
     }
 
     const entries = flattenSection([rootSection]);
-    const idx = entries.findIndex((entry) => entry.key === currentPathKey);
+    const idx = entries.findIndex((entry) => entry.pathKey === currentPathKey);
     const prev = idx > 0 ? entries[idx - 1] : null;
     const next = idx >= 0 && idx < entries.length - 1 ? entries[idx + 1] : null;
 
-    observer.disconnect();
-    container.replaceChildren();
-    if (prev) container.appendChild(createNavBlock('prev', prevLabel, prev));
-    if (next) container.appendChild(createNavBlock('next', nextLabel, next));
-  };
+    observer?.disconnect();
+    nextContainer.replaceChildren();
+    if (prev) nextContainer.appendChild(createNavBlock('prev', prevLabel, prev));
+    if (next) nextContainer.appendChild(createNavBlock('next', nextLabel, next));
+  }
 
-  observer.observe(container, { childList: true });
+  if (nextContainer && observer) {
+    observer.observe(nextContainer, { childList: true });
+  }
 
   fetch(tocJsonUrl.href)
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       if (!data) return;
       tocData = data;
-      if (container.childElementCount > 0) {
-        apply();
+      const rootItems = Array.isArray(tocData.items) ? tocData.items : [];
+      rootSection = rootItems.find((item) => treeContainsPath([item], currentPathKey)) || null;
+
+      updateActiveTopNav(rootSection);
+      window.addEventListener('hashchange', () => updateActiveTopNav(rootSection));
+
+      if (nextContainer && nextContainer.childElementCount > 0) {
+        applyNextArticle();
       }
     })
     .catch(() => {});
@@ -807,7 +830,6 @@ export default {
   },
   start: () => {
     initCopyrightYear();
-    initActiveTopNav();
     initSearchShortcut();
     initCodeLanguageBadges();
     initResponsiveTables();
@@ -815,6 +837,6 @@ export default {
     initAffixScrollSpy();
     initOffcanvasPolish();
     initLightbox();
-    initScopedNextArticle();
+    initTocNavigation();
   },
 };
