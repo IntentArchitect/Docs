@@ -72,11 +72,13 @@
       {{^_disableNavbar}}
       <nav id="autocollapse" class="navbar navbar-expand-lg" role="navigation">
         <div class="container-xxl flex-nowrap">
-          <a class="navbar-brand ia-brand" href="{{_rel}}index.html" aria-label="Intent Architect Documentation Home">
-            <img class="ia-brand-img ia-brand-light" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}images/logo.png{{/_appLogoPath}}" alt="{{_appName}}" height="21">
-            <img class="ia-brand-img ia-brand-dark" src="{{_rel}}{{{_appLogoPathDark}}}{{^_appLogoPathDark}}images/logo-dark.png{{/_appLogoPathDark}}" alt="{{_appName}}" height="21">
-            <span class="ia-brand-badge">DOCS</span>
-          </a>
+          <div class="navbar-brand ia-brand">
+            <a class="ia-brand-link" href="https://intentarchitect.com/" aria-label="Intent Architect website">
+              <img class="ia-brand-img ia-brand-light" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}images/logo.png{{/_appLogoPath}}" alt="{{_appName}}" height="21">
+              <img class="ia-brand-img ia-brand-dark" src="{{_rel}}{{{_appLogoPathDark}}}{{^_appLogoPathDark}}images/logo-dark.png{{/_appLogoPathDark}}" alt="{{_appName}}" height="21">
+            </a>
+            <a class="ia-brand-badge" href="{{_rel}}index.html" aria-label="Intent Architect Documentation Home">DOCS</a>
+          </div>
 
           <button class="btn btn-lg d-lg-none border-0 ia-nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>

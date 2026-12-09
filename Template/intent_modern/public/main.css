@@ -143,6 +143,12 @@ body {
   flex-shrink: 0;
 }
 
+.ia-brand-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .ia-brand-img {
   display: block;
   height: 21px;
@@ -175,6 +181,13 @@ body {
   color: var(--ia-accent);
   border: 1px solid var(--ia-accent-border);
   line-height: 1.1;
+  text-decoration: none;
+}
+
+.ia-brand-badge:hover,
+.ia-brand-badge:focus {
+  color: var(--ia-accent);
+  text-decoration: none;
 }
 
 .ia-top-nav {
