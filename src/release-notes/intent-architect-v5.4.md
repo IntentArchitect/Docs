@@ -5,9 +5,29 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
-<!-- 5.4.7: covers publish/client/5.4.6..1eb1399508 (not yet tagged). -->
+<!-- 5.4.8: covers publish/client/5.4.7..3592b96632 (not yet tagged). -->
+
+## Version 5.4.8
+
+With the year winding down, the focus is shifting to 5.5 and beyond. This release is a small maintenance update, with improvements to chats that use extra folders and to rebasing, and fixes for Open in IDE, the Software Factory and the Specs panel.
+
+### Improvements in 5.4.8
+
+- Improvement: A chat's agent now sees the solutions under the chat's extra folders, including when the chat is pinned to a solution, and can reach them without a `solutionPath`.
+- Improvement: "Rebase current onto this..." asks for confirmation when the target isn't the branch the work is based on, and doesn't ask when the target already contains the branch's own commits.
+- Improvement: The Agents shell's Open in IDE pill and the Solution toolbar use the Preferred IDE once settings have loaded, so an early click no longer targets the "Other" placeholder.
+
+### Fixes in 5.4.8
+
+- Fixed: Open in IDE opened the `.sln` file as a text file when the IDE was VS Code. It now opens the folder, and the Solution toolbar opens the same file or folder as Solution Explorer.
+- Fixed: A Software Factory run failed with "Failed to find type-reference element" when an Operation returned its own generic type parameter, such as `TProjection`.
+- Fixed: The Specs panel showed "Source changed - re-import" on Intent's own specs, and re-importing a spec written in MDX found no requirements.
+
+<!-- 5.4.7: covers publish/client/5.4.6..1eb1399508 (tagged publish/client/5.4.7). -->
 
 ## Version 5.4.7
+
+_Released 2026-12-04._
 
 This release is a small maintenance update, fixing a designer save failure triggered by AI scripts and removing a vulnerable dependency.
 
