@@ -403,6 +403,31 @@ body:not([data-search])[data-layout="conceptual"] > main > .toc-offcanvas {
   }
 }
 
+@media (min-width: 768px) {
+  body:not([data-search])[data-layout=""] > main > .toc-offcanvas,
+  body:not([data-search])[data-layout="conceptual"] > main > .toc-offcanvas,
+  body:not([data-search])[data-layout=""] > main > .affix,
+  body:not([data-search])[data-layout="conceptual"] > main > .affix {
+    top: calc(63px + 1.5rem);
+    max-height: calc(100vh - 63px - 1.5rem - 4rem);
+  }
+
+  body > main > .content > article [id],
+  body[data-layout="landing"] > main > .content > article [id] {
+    scroll-margin-top: 84px;
+  }
+}
+
+.toc .flex-fill {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.toc-offcanvas:hover .toc .flex-fill,
+.toc .flex-fill:focus-within {
+  scrollbar-color: var(--ia-border-strong) transparent;
+}
+
 /* Left TOC Styling */
 .toc form.filter {
   margin-bottom: 0.85rem;
@@ -530,22 +555,36 @@ body:not([data-search])[data-layout="conceptual"] > main > .affix {
   flex: 0 0 235px;
   width: 235px;
   padding-left: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body:not([data-search])[data-layout=""] > main > .affix::-webkit-scrollbar,
+body:not([data-search])[data-layout="conceptual"] > main > .affix::-webkit-scrollbar {
+  display: none;
 }
 
 #affix h5 {
+  display: block;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--ia-bg);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ia-text-muted);
   padding-bottom: 0.6rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0;
   border-color: var(--ia-border) !important;
 }
 
 #affix ul {
   list-style: none;
   padding-left: 0;
+  padding-top: 0.55rem;
   margin: 0;
   border-left: 1px solid var(--ia-border);
 }
