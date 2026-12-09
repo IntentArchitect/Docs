@@ -422,6 +422,8 @@ function initAffixScrollSpy() {
   const affix = document.getElementById('affix');
   if (!affix) return;
 
+  const affixContainer = affix.closest('.affix') || affix;
+
   const setup = () => {
     const links = Array.from(affix.querySelectorAll('a[href^="#"]'));
     if (links.length === 0) return false;
@@ -436,18 +438,42 @@ function initAffixScrollSpy() {
 
     if (entries.length === 0) return false;
 
+    let lastCurrent = null;
+
+    const syncAffixScroll = (activeLink) => {
+      const maxScroll = affixContainer.scrollHeight - affixContainer.clientHeight;
+      if (maxScroll <= 0) return;
+
+      const containerRect = affixContainer.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const linkTopInContent = affixContainer.scrollTop + (linkRect.top - containerRect.top);
+      const headerEl = affix.querySelector('h5');
+      const minOffset = (headerEl ? headerEl.offsetHeight : 0) + 16;
+      const anchorOffset = Math.max(minOffset, affixContainer.clientHeight * 0.35);
+      const target = Math.max(0, Math.min(maxScroll, linkTopInContent - anchorOffset));
+      affixContainer.scrollTop = target;
+    };
+
     const updateActive = () => {
+      const doc = document.documentElement;
+      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
       const offset = 110;
-      let current = entries[0];
-      for (const entry of entries) {
-        if (entry.heading.getBoundingClientRect().top <= offset) {
-          current = entry;
-        } else {
-          break;
+      let current = atBottom ? entries[entries.length - 1] : entries[0];
+      if (!atBottom) {
+        for (const entry of entries) {
+          if (entry.heading.getBoundingClientRect().top <= offset) {
+            current = entry;
+          } else {
+            break;
+          }
         }
       }
       for (const entry of entries) {
         entry.link.classList.toggle('ia-affix-active', entry === current);
+      }
+      if (current !== lastCurrent) {
+        lastCurrent = current;
+        syncAffixScroll(current.link);
       }
     };
 
@@ -459,6 +485,11 @@ function initAffixScrollSpy() {
           ticking = false;
           updateActive();
         });
+      }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (lastCurrent) {
+        syncAffixScroll(lastCurrent.link);
       }
     }, { passive: true });
     updateActive();
