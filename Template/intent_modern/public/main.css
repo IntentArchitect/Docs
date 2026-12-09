@@ -232,10 +232,19 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 220px;
+  min-width: 190px;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1200px) and (max-width: 1319.98px) {
+  .ia-brand {
+    margin-right: 0.75rem;
+  }
+  .ia-top-nav .nav-link {
+    padding: 0.36rem 0.55rem !important;
+  }
+}
+
+@media (min-width: 1320px) {
   .navbar #navbar form.search {
     min-width: 260px;
   }
@@ -337,7 +346,7 @@ body {
   color: var(--ia-accent);
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .ia-header .container-xxl.flex-nowrap {
     flex-wrap: wrap !important;
   }
@@ -1265,6 +1274,27 @@ pre.mermaid {
   margin-top: 2.5rem !important;
   padding-top: 1.5rem !important;
   padding-bottom: 1rem;
+}
+
+.next-article:empty {
+  display: none !important;
+}
+
+@media (min-width: 576px) {
+  .next-article:not(:has(.prev)) > .next {
+    flex: 0 0 calc(50% - 0.5rem);
+    margin-left: auto;
+  }
+
+  .next-article:not(:has(.next)) > .prev {
+    flex: 0 0 calc(50% - 0.5rem);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .next-article {
+    flex-direction: column;
+  }
 }
 
 .next-article > div > a {

@@ -301,9 +301,14 @@ function initCopyrightYear() {
 
 function initActiveTopNav() {
   const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
   document.querySelectorAll('.ia-top-nav .nav-link[data-nav-section]').forEach((link) => {
     const section = link.getAttribute('data-nav-section');
-    if (section && path.includes('/' + section + '/')) {
+    const isMatch =
+      (section && path.includes('/' + section + '/')) ||
+      (section === 'getting-started' && path.includes('/introducing/installation-guide')) ||
+      (section === 'key-concepts' && hash === '#key-concepts' && (path.endsWith('/index.html') || path.endsWith('/')));
+    if (isMatch) {
       link.classList.add('is-active');
       link.setAttribute('aria-current', 'page');
     }
@@ -650,6 +655,135 @@ function initLightbox() {
   });
 }
 
+function initScopedNextArticle() {
+  const container = document.getElementById('nextArticle');
+  const tocrelMeta = document.querySelector('meta[name="docfx:tocrel"]');
+  if (!container || !tocrelMeta) return;
+
+  const tocrel = tocrelMeta.getAttribute('content');
+  if (!tocrel) return;
+
+  const tocJsonUrl = new URL(tocrel.replace(/\.html$/i, '.json'), window.location.href);
+  const currentPathKey = (window.location.origin + window.location.pathname).toLowerCase();
+  const prevLabel = document.querySelector('meta[name="loc:prevArticle"]')?.getAttribute('content') || 'Previous';
+  const nextLabel = document.querySelector('meta[name="loc:nextArticle"]')?.getAttribute('content') || 'Next';
+
+  const toPathKey = (href) => {
+    try {
+      const url = new URL(href, tocJsonUrl);
+      return (url.origin + url.pathname).toLowerCase();
+    } catch {
+      return null;
+    }
+  };
+
+  const hasHash = (href) => {
+    try {
+      return Boolean(new URL(href, tocJsonUrl).hash);
+    } catch {
+      return false;
+    }
+  };
+
+  const treeContainsPath = (items, targetKey) => {
+    if (!Array.isArray(items)) return false;
+    for (const item of items) {
+      if (item.href && !hasHash(item.href) && toPathKey(item.href) === targetKey) {
+        return true;
+      }
+      if (item.items && treeContainsPath(item.items, targetKey)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const flattenSection = (items, out = [], seen = new Set()) => {
+    if (!Array.isArray(items)) return out;
+    for (const item of items) {
+      if (item.href && !hasHash(item.href)) {
+        const key = toPathKey(item.href);
+        const coveredByDescendant = item.items && treeContainsPath(item.items, key);
+        if (key && !coveredByDescendant && !seen.has(key)) {
+          seen.add(key);
+          out.push({
+            name: item.name || '',
+            href: new URL(item.href, tocJsonUrl).href,
+            key,
+          });
+        }
+      }
+      if (item.items) {
+        flattenSection(item.items, out, seen);
+      }
+    }
+    return out;
+  };
+
+  const createNavBlock = (type, label, entry) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = type;
+
+    const span = document.createElement('span');
+    const icon = document.createElement('i');
+    icon.className = type === 'prev' ? 'bi bi-chevron-left' : 'bi bi-chevron-right';
+    icon.setAttribute('aria-hidden', 'true');
+
+    if (type === 'prev') {
+      span.append(icon, document.createTextNode(' ' + label));
+    } else {
+      span.append(document.createTextNode(label + ' '), icon);
+    }
+
+    const link = document.createElement('a');
+    link.href = entry.href;
+    link.rel = type;
+    link.textContent = entry.name;
+
+    wrapper.append(span, link);
+    return wrapper;
+  };
+
+  let tocData = null;
+
+  const observer = new MutationObserver(() => {
+    apply();
+  });
+
+  const apply = () => {
+    if (!tocData) return;
+    const rootItems = Array.isArray(tocData.items) ? tocData.items : [];
+    const rootSection = rootItems.find((item) => treeContainsPath([item], currentPathKey));
+    if (!rootSection) {
+      observer.disconnect();
+      return;
+    }
+
+    const entries = flattenSection([rootSection]);
+    const idx = entries.findIndex((entry) => entry.key === currentPathKey);
+    const prev = idx > 0 ? entries[idx - 1] : null;
+    const next = idx >= 0 && idx < entries.length - 1 ? entries[idx + 1] : null;
+
+    observer.disconnect();
+    container.replaceChildren();
+    if (prev) container.appendChild(createNavBlock('prev', prevLabel, prev));
+    if (next) container.appendChild(createNavBlock('next', nextLabel, next));
+  };
+
+  observer.observe(container, { childList: true });
+
+  fetch(tocJsonUrl.href)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (!data) return;
+      tocData = data;
+      if (container.childElementCount > 0) {
+        apply();
+      }
+    })
+    .catch(() => {});
+}
+
 export default {
   iconLinks: [
     {
@@ -681,5 +815,6 @@ export default {
     initAffixScrollSpy();
     initOffcanvasPolish();
     initLightbox();
+    initScopedNextArticle();
   },
 };
