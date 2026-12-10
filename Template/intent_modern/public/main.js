@@ -858,7 +858,30 @@ function initTocNavigation() {
     return wrapper;
   };
 
+  const docsHomeUrl = new URL('index.html', tocJsonUrl);
+  const docsHomeKey = normalizeDocfxPath(docsHomeUrl.pathname);
+
+  const findBreadcrumbTrail = (items, targetKey) => {
+    if (!Array.isArray(items)) return null;
+    for (const item of items) {
+      if (item.items) {
+        const childTrail = findBreadcrumbTrail(item.items, targetKey);
+        if (childTrail) {
+          return [item, ...childTrail];
+        }
+      }
+      if (item.href) {
+        const info = resolveTocUrl(item.href);
+        if (info && !info.hash && info.pathKey === targetKey) {
+          return [item];
+        }
+      }
+    }
+    return null;
+  };
+
   const nextContainer = document.getElementById('nextArticle');
+  const breadcrumbEl = document.getElementById('breadcrumb');
   const prevLabel = document.querySelector('meta[name="loc:prevArticle"]')?.getAttribute('content') || 'Previous';
   const nextLabel = document.querySelector('meta[name="loc:nextArticle"]')?.getAttribute('content') || 'Next';
 
@@ -870,6 +893,100 @@ function initTocNavigation() {
         applyNextArticle();
       })
     : null;
+
+  const breadcrumbObserver = breadcrumbEl
+    ? new MutationObserver(() => {
+        if (!tocData) return;
+        const onlyCustomTrail =
+          breadcrumbEl.children.length === 1 &&
+          breadcrumbEl.firstElementChild?.classList.contains('ia-breadcrumb-trail');
+        if (currentPathKey === docsHomeKey) {
+          if (breadcrumbEl.childElementCount > 0 || !breadcrumbEl.hidden) {
+            applyBreadcrumb();
+          }
+        } else if (!onlyCustomTrail) {
+          applyBreadcrumb();
+        }
+      })
+    : null;
+
+  function applyBreadcrumb() {
+    if (!breadcrumbEl || !tocData) return;
+
+    breadcrumbObserver?.disconnect();
+
+    if (currentPathKey === docsHomeKey) {
+      breadcrumbEl.replaceChildren();
+      breadcrumbEl.hidden = true;
+      breadcrumbObserver?.observe(breadcrumbEl, { childList: true });
+      return;
+    }
+
+    const rootItems = Array.isArray(tocData.items) ? tocData.items : [];
+    const trail = findBreadcrumbTrail(rootItems, currentPathKey);
+    const fallbackTitle = document.querySelector('article h1')?.textContent?.trim();
+    if ((!trail || trail.length === 0) && !fallbackTitle) {
+      breadcrumbEl.replaceChildren();
+      breadcrumbEl.hidden = true;
+      breadcrumbObserver?.observe(breadcrumbEl, { childList: true });
+      return;
+    }
+
+    const ol = document.createElement('ol');
+    ol.className = 'breadcrumb ia-breadcrumb-trail';
+
+    const homeLi = document.createElement('li');
+    homeLi.className = 'breadcrumb-item';
+    const homeLink = document.createElement('a');
+    homeLink.href = docsHomeUrl.href;
+    const homeIcon = document.createElement('i');
+    homeIcon.className = 'bi bi-house-door';
+    homeIcon.setAttribute('aria-hidden', 'true');
+    const homeText = document.createElement('span');
+    homeText.textContent = 'Docs';
+    homeLink.append(homeIcon, homeText);
+    homeLi.appendChild(homeLink);
+    ol.appendChild(homeLi);
+
+    const items = trail && trail.length > 0
+      ? trail
+      : [{ name: fallbackTitle, href: null }];
+
+    items.forEach((entry, index) => {
+      const isLast = index === items.length - 1;
+      const li = document.createElement('li');
+      li.className = isLast ? 'breadcrumb-item active' : 'breadcrumb-item';
+      if (isLast) {
+        li.setAttribute('aria-current', 'page');
+        const span = document.createElement('span');
+        span.textContent = entry.name || '';
+        li.appendChild(span);
+      } else if (entry.href) {
+        const info = resolveTocUrl(entry.href);
+        if (info) {
+          const link = document.createElement('a');
+          link.href = info.href;
+          link.textContent = entry.name || '';
+          li.appendChild(link);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'ia-breadcrumb-folder';
+          span.textContent = entry.name || '';
+          li.appendChild(span);
+        }
+      } else {
+        const span = document.createElement('span');
+        span.className = 'ia-breadcrumb-folder';
+        span.textContent = entry.name || '';
+        li.appendChild(span);
+      }
+      ol.appendChild(li);
+    });
+
+    breadcrumbEl.hidden = false;
+    breadcrumbEl.replaceChildren(ol);
+    breadcrumbObserver?.observe(breadcrumbEl, { childList: true });
+  }
 
   function applyNextArticle() {
     if (!nextContainer || !tocData) return;
@@ -892,6 +1009,9 @@ function initTocNavigation() {
   if (nextContainer && observer) {
     observer.observe(nextContainer, { childList: true });
   }
+  if (breadcrumbEl && breadcrumbObserver) {
+    breadcrumbObserver.observe(breadcrumbEl, { childList: true });
+  }
 
   fetch(tocJsonUrl.href)
     .then((res) => (res.ok ? res.json() : null))
@@ -903,6 +1023,8 @@ function initTocNavigation() {
 
       updateActiveTopNav(rootSection);
       window.addEventListener('hashchange', () => updateActiveTopNav(rootSection));
+
+      applyBreadcrumb();
 
       if (nextContainer && nextContainer.childElementCount > 0) {
         applyNextArticle();

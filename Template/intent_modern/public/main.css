@@ -727,8 +727,9 @@ body:not([data-search])[data-layout="conceptual"] > main > .content {
 
 .actionbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem 0.75rem;
   margin-bottom: 1.25rem;
   min-height: 28px;
 }
@@ -751,25 +752,78 @@ body:not([data-search])[data-layout="conceptual"] > main > .content {
   .ia-toc-mobile-btn {
     display: none !important;
   }
+
+  .actionbar:has(#breadcrumb[hidden]),
+  .actionbar:has(#breadcrumb:empty) {
+    display: none;
+  }
 }
 
 #breadcrumb {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
+#breadcrumb[hidden] {
+  display: none;
+}
+
+#breadcrumb > ol.breadcrumb:not(.ia-breadcrumb-trail) {
+  display: none;
+}
+
 #breadcrumb .breadcrumb {
+  --bs-breadcrumb-divider: "›";
+  --bs-breadcrumb-divider-color: var(--ia-text-muted);
+  --bs-breadcrumb-item-padding-x: 0.45rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
   margin-bottom: 0;
-  font-size: 0.8125rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 8px;
+  background-color: var(--ia-bg-subtle);
+  border: 1px solid var(--ia-border);
+  font-size: 0.79rem;
+  line-height: 1.4;
   color: var(--ia-text-muted);
+}
+
+#breadcrumb .breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+#breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+  opacity: 0.65;
+  font-size: 0.95em;
+  line-height: 1;
 }
 
 #breadcrumb .breadcrumb-item a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--ia-text-muted);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+#breadcrumb .breadcrumb-item a:hover,
+#breadcrumb .breadcrumb-item a:focus-visible {
+  color: var(--ia-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#breadcrumb .breadcrumb-item .ia-breadcrumb-folder {
   color: var(--ia-text-muted);
 }
 
-#breadcrumb .breadcrumb-item a:hover {
-  color: var(--ia-accent);
+#breadcrumb .breadcrumb-item.active {
+  color: var(--ia-text);
+  font-weight: 500;
 }
 
 /* ============================================================================
