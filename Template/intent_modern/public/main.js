@@ -484,15 +484,46 @@ function initAffixScrollSpy() {
 
   const affixContainer = affix.closest('.affix') || affix;
 
+  const groupAffixSubheadings = () => {
+    const rootList = affix.querySelector(':scope > ul');
+    if (!rootList || rootList.querySelector('.ia-affix-sublist')) return;
+
+    const items = Array.from(rootList.children).filter((el) => el.tagName === 'LI');
+    let currentSectionLi = null;
+    let currentSublist = null;
+
+    for (const li of items) {
+      const link = li.querySelector(':scope > a[href^="#"]');
+      if (!link) continue;
+
+      if (!link.classList.contains('link-secondary')) {
+        currentSectionLi = li;
+        currentSectionLi.classList.add('ia-affix-section');
+        currentSublist = null;
+      } else if (currentSectionLi) {
+        if (!currentSublist) {
+          currentSublist = document.createElement('ul');
+          currentSublist.className = 'ia-affix-sublist';
+          currentSectionLi.appendChild(currentSublist);
+        }
+        currentSublist.appendChild(li);
+      }
+    }
+  };
+
   const setup = () => {
     const links = Array.from(affix.querySelectorAll('a[href^="#"]'));
     if (links.length === 0) return false;
 
+    groupAffixSubheadings();
+
+    const sections = Array.from(affix.querySelectorAll('li.ia-affix-section'));
     const entries = links
       .map((link) => {
         const id = decodeURIComponent(link.getAttribute('href').slice(1));
         const heading = document.getElementById(id);
-        return heading ? { link, heading } : null;
+        const sectionLi = link.closest('li.ia-affix-section');
+        return heading ? { link, heading, sectionLi } : null;
       })
       .filter(Boolean);
 
@@ -516,9 +547,10 @@ function initAffixScrollSpy() {
 
     const updateActive = () => {
       const doc = document.documentElement;
-      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
-      const offset = 110;
-      let current = atBottom ? entries[entries.length - 1] : entries[0];
+      const isScrollable = doc.scrollHeight > window.innerHeight + 4;
+      const atBottom = isScrollable && window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 4;
+      const offset = 120;
+      let current = atBottom ? entries[entries.length - 1] : null;
       if (!atBottom) {
         for (const entry of entries) {
           if (entry.heading.getBoundingClientRect().top <= offset) {
@@ -528,12 +560,18 @@ function initAffixScrollSpy() {
           }
         }
       }
+      const activeSection = current?.sectionLi || null;
+      for (const section of sections) {
+        section.classList.toggle('is-expanded', section === activeSection);
+      }
       for (const entry of entries) {
         entry.link.classList.toggle('ia-affix-active', entry === current);
       }
       if (current !== lastCurrent) {
         lastCurrent = current;
-        syncAffixScroll(current.link);
+        if (current) {
+          syncAffixScroll(current.link);
+        }
       }
     };
 
@@ -547,6 +585,9 @@ function initAffixScrollSpy() {
         });
       }
     }, { passive: true });
+    window.addEventListener('hashchange', () => {
+      window.requestAnimationFrame(updateActive);
+    });
     window.addEventListener('resize', () => {
       if (lastCurrent) {
         syncAffixScroll(lastCurrent.link);

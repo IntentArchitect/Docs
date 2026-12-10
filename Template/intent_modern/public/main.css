@@ -652,8 +652,11 @@ body:not([data-search])[data-layout="conceptual"] > main > .affix::-webkit-scrol
 #affix ul {
   list-style: none;
   padding-left: 0;
-  padding-top: 0.55rem;
   margin: 0;
+}
+
+#affix > ul {
+  padding-top: 0.55rem;
   border-left: 1px solid var(--ia-border);
 }
 
@@ -676,6 +679,19 @@ body:not([data-search])[data-layout="conceptual"] > main > .affix::-webkit-scrol
 #affix li > a.link-secondary {
   padding-left: 1.45rem;
   font-size: 0.78rem;
+}
+
+#affix ul.ia-affix-sublist {
+  display: none;
+}
+
+#affix li.ia-affix-section.is-expanded > ul.ia-affix-sublist {
+  display: block;
+}
+
+#affix li.ia-affix-section.is-expanded > a {
+  color: var(--ia-text) !important;
+  font-weight: 600;
 }
 
 #affix li > a:hover {
