@@ -281,6 +281,45 @@ body {
   -webkit-appearance: none;
 }
 
+.navbar #navbar form.search.has-value > input.form-control,
+.navbar #navbar form.search:focus-within > input.form-control {
+  padding-right: 2.35rem;
+}
+
+.ia-clear-btn {
+  position: absolute;
+  right: 0.42rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--ia-border-strong);
+  background: var(--ia-surface);
+  color: var(--ia-text-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ia-clear-btn[hidden] {
+  display: none;
+}
+
+.ia-clear-btn:hover,
+.ia-clear-btn:focus-visible {
+  color: var(--ia-text);
+  background: var(--ia-surface-hover);
+  border-color: var(--ia-accent-border);
+  outline: none;
+}
+
 .ia-search-shortcut {
   position: absolute;
   right: 0.5rem;
@@ -297,8 +336,10 @@ body {
   box-shadow: 0 1px 0 var(--ia-border);
 }
 
-.navbar #navbar form.search:focus-within .ia-search-shortcut {
+.navbar #navbar form.search:focus-within .ia-search-shortcut,
+.navbar #navbar form.search.has-value .ia-search-shortcut {
   opacity: 0;
+  pointer-events: none;
 }
 
 .navbar #navbar form.icons {
@@ -457,11 +498,16 @@ body:not([data-search])[data-layout="conceptual"] > main > .toc-offcanvas {
 
 .toc form.filter > input.form-control {
   height: 35px;
+  padding-right: 2.35rem;
   font-size: 0.83rem;
   border-radius: 8px;
   background-color: var(--ia-bg-subtle);
   border: 1px solid var(--ia-border);
   color: var(--ia-text);
+}
+
+.toc form.filter > input.form-control::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
 .toc form.filter > input.form-control:focus {

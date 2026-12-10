@@ -105,6 +105,9 @@
               <form class="search" role="search" id="search">
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input class="form-control" id="search-query" type="search" disabled placeholder="{{__global.search}}" autocomplete="off" aria-label="Search documentation">
+                <button type="button" class="ia-clear-btn ia-search-clear" id="ia-search-clear" aria-label="Clear search" title="Clear search" hidden>
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
                 <kbd class="ia-search-shortcut" id="ia-search-kbd" aria-hidden="true">Ctrl K</kbd>
               </form>
               {{/_enableSearch}}

@@ -307,6 +307,68 @@ function normalizeDocfxPath(pathname) {
     .toLowerCase();
 }
 
+function syncClearableInput(form, input, clearBtn) {
+  const hasValue = input.value.length > 0;
+  form.classList.toggle('has-value', hasValue);
+  clearBtn.hidden = !hasValue;
+}
+
+function bindClearButton(form, input, clearBtn) {
+  const sync = () => syncClearableInput(form, input, clearBtn);
+
+  input.addEventListener('input', sync);
+  input.addEventListener('change', sync);
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    sync();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  });
+
+  sync();
+  return sync;
+}
+
+function initInputClearButtons() {
+  const searchForm = document.getElementById('search');
+  const searchInput = document.getElementById('search-query');
+  const searchClear = document.getElementById('ia-search-clear');
+  if (searchForm && searchInput instanceof HTMLInputElement && searchClear instanceof HTMLButtonElement) {
+    const syncSearch = bindClearButton(searchForm, searchInput, searchClear);
+    window.addEventListener('pageshow', syncSearch);
+  }
+
+  const toc = document.getElementById('toc');
+  if (!toc) return;
+
+  const ensureTocFilterClear = () => {
+    const filterForm = toc.querySelector('form.filter');
+    if (!filterForm) return;
+    const filterInput = filterForm.querySelector('input.form-control');
+    if (!(filterInput instanceof HTMLInputElement)) return;
+
+    let clearBtn = filterForm.querySelector('.ia-filter-clear');
+    if (!(clearBtn instanceof HTMLButtonElement)) {
+      clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'ia-clear-btn ia-filter-clear';
+      clearBtn.setAttribute('aria-label', 'Clear filter');
+      clearBtn.title = 'Clear filter';
+      clearBtn.hidden = true;
+      clearBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+      filterForm.appendChild(clearBtn);
+      bindClearButton(filterForm, filterInput, clearBtn);
+    } else {
+      syncClearableInput(filterForm, filterInput, clearBtn);
+    }
+  };
+
+  ensureTocFilterClear();
+  const observer = new MutationObserver(ensureTocFilterClear);
+  observer.observe(toc, { childList: true, subtree: true });
+}
+
 function initSearchShortcut() {
   const kbd = document.getElementById('ia-search-kbd');
   const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
@@ -348,6 +410,7 @@ function initSearchShortcut() {
         searchInput.focus();
         if (searchInput.value === '/') {
           searchInput.value = '';
+          searchInput.dispatchEvent(new Event('input', { bubbles: true }));
         }
         searchInput.select();
       });
@@ -830,6 +893,7 @@ export default {
   },
   start: () => {
     initCopyrightYear();
+    initInputClearButtons();
     initSearchShortcut();
     initCodeLanguageBadges();
     initResponsiveTables();
