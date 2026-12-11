@@ -2,6 +2,12 @@
    Intent Architect Documentation Theme (DocFX Modern)
    ============================================================================ */
 
+/* Bootstrap sets color-scheme only for dark. Setting it for light too stops the
+   OS preference leaking into theme-aware SVG images (prefers-color-scheme). */
+[data-bs-theme="light"] {
+  color-scheme: light;
+}
+
 :root,
 [data-bs-theme="light"] {
   --ia-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;

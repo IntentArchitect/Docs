@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 215" width="960" height="215" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      [fill="#ffffff"] { fill: #131a27; }
+      [fill="#e0f2fe"] { fill: #0c2a3d; }
+      [fill="#f8fafc"], [fill="#f1f5f9"] { fill: #182132; }
+      path[fill="#e2e8f0"] { fill: #1e293b; }
+      rect[fill="#0f172a"] { fill: #0b0f17; }
+      [stroke="#0f172a"] { stroke: #334155; }
+      text[fill="#0f172a"], g[fill="#0f172a"] { fill: #f8fafc; }
+      [fill="#334155"], g[fill="#334155"] { fill: #cbd5e1; }
+      [fill="#475569"], g[fill="#475569"], [fill="#64748b"] { fill: #94a3b8; }
+      text[fill="#0070c0"], text[fill="#0284c7"] { fill: #38bdf8; }
+      [stroke="#0284c7"] { stroke: #38bdf8; }
+      [stroke="#64748b"] { stroke: #94a3b8; }
+      [stroke="#e2e8f0"] { stroke: #263043; }
+      [stroke="#cbd5e1"], [stroke="#94a3b8"] { stroke: #475569; }
+      [stroke="#bae6fd"] { stroke: #1e4a63; }
+      [stroke="#38bdf8"] { stroke: #0284c7; }
+    }
+  </style>
+  <title id="t">Share agent skills from one place</title>
+  <desc id="d">Your module generates a model-aware SKILL.md into each application that installs it, combining team conventions with the application's own current endpoints, and updates every team the same way as any other module.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="214" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- Left: Module + App Model -->
+  <g filter="url(#shadow)">
+    <rect x="20" y="20" width="276" height="175" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  </g>
+  <text x="36" y="46" font-size="12" font-weight="700" letter-spacing="0.8" fill="#0070c0">1. SKILL TEMPLATE + DESIGN</text>
+
+  <rect x="36" y="58" width="244" height="54" rx="6" fill="#ffffff" stroke="#bae6fd"/>
+  <text x="48" y="80" font-size="13" font-weight="700" fill="#0f172a">Acme.Modules</text>
+  <text x="48" y="99" font-size="12" fill="#475569">Ships team conventions once</text>
+
+  <rect x="36" y="122" width="244" height="58" rx="6" fill="#ffffff" stroke="#bae6fd"/>
+  <text x="48" y="144" font-size="13" font-weight="700" fill="#0f172a">Application's Services model</text>
+  <text x="48" y="164" font-size="12" fill="#0070c0" font-weight="600">Reads GetOrders, CreateOrder…</text>
+
+  <line x1="300" y1="107" x2="338" y2="107" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Middle: Generated SKILL.md -->
+  <g filter="url(#shadow)">
+    <rect x="344" y="20" width="320" height="175" rx="10" fill="#0f172a" stroke="#0f172a"/>
+  </g>
+  <text x="362" y="48" font-size="13.5" font-weight="700" fill="#7dd3fc">SKILL.md</text>
+  <text x="646" y="48" font-size="11.5" fill="#94a3b8" text-anchor="end">.claude/skills/acme-add-endpoint/</text>
+  <g font-family="Consolas, 'Cascadia Code', Menlo, monospace" font-size="12" fill="#e2e8f0">
+    <text x="362" y="76" fill="#38bdf8">## Endpoint conventions</text>
+    <text x="362" y="97">- Command + FluentValidator</text>
+    <text x="362" y="117">- Return Id or DTO</text>
+    <text x="362" y="144" fill="#38bdf8">## Existing in this app</text>
+    <text x="362" y="165">GetOrders, CreateOrder, …</text>
+  </g>
+
+  <line x1="668" y1="107" x2="706" y2="107" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Right: Every team stays updated -->
+  <rect x="712" y="20" width="228" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="728" y="46" font-size="12" font-weight="700" letter-spacing="0.8" fill="#475569">EVERY TEAM'S AGENTS</text>
+  <g fill="#ffffff" stroke="#94a3b8" stroke-width="1.2">
+    <rect x="728" y="60" width="196" height="34" rx="6"/>
+    <rect x="728" y="102" width="196" height="34" rx="6"/>
+    <rect x="728" y="144" width="196" height="34" rx="6"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="#0f172a">
+    <text x="740" y="82">Orders.Api</text>
+    <text x="740" y="124">Billing.Api</text>
+    <text x="740" y="166">Portal.Api</text>
+  </g>
+  <g font-size="11.5" font-weight="600" fill="#0070c0" text-anchor="end">
+    <text x="912" y="82">✓ Current</text>
+    <text x="912" y="124">✓ Current</text>
+    <text x="912" y="166">✓ Current</text>
+  </g>
+</svg>

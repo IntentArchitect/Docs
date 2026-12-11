@@ -75,4 +75,16 @@ Review changes with confidence and get them merged.
 <li><a href="xref:how-to.resolve-merge-conflicts-with-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 7c0 3 3 5 10 5"/></svg><span><strong>Resolve merge conflicts with AI</strong>Hand a merge, rebase or pull request update that stopped on conflicts to the agent to finish.</span></a></li>
 </ul>
 
+## Module Building
+
+Build your team's patterns, rules and agent skills into a module, so every application that installs it gets them.
+
+<ul>
+<li><a href="xref:how-to.generate-a-standard-pattern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span><strong>Generate a standard pattern in every application</strong>Build a setup your team repeats, such as logging, into a module, and every application that installs it gets the same code.</span></a></li>
+<li><a href="xref:how-to.add-your-own-concepts-to-the-designers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span><strong>Add your own concepts to the designers</strong>Add a setting or a menu option to a designer, so your team records what matters to them where they design.</span></a></li>
+<li><a href="xref:how-to.enforce-your-architecture-rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M6 5v14M12 5v14M18 5v14"/></svg><span><strong>Enforce your architecture rules in the designer</strong>Offer people and agents only the choices your architecture allows, and give agents your rules before they model.</span></a></li>
+<li><a href="xref:how-to.share-agent-skills-from-a-module"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span><strong>Share your team's agent skills from a module</strong>Ship the skills your agents follow with your module, kept current with each application's design.</span></a></li>
+<li><a href="xref:how-to.change-what-another-module-generates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span><strong>Change what another module generates</strong>Add to the code another module generates, such as an attribute on every entity, without forking it.</span></a></li>
+</ul>
+
 </div>

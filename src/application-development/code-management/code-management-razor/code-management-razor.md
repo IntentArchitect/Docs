@@ -217,7 +217,7 @@ You can also refer to the MDN documentation on the [`position` Function](https:/
 
 ## Default code management behaviour
 
-By default, templates are in `Merge` mode. This default can be changed in the [settings](xref:module-building.application-settings) for your application:
+By default, templates are in `Merge` mode. This default can be changed in the settings for your application:
 
 ![Razor Merger Settings](images/razor-merger-settings.png)
 

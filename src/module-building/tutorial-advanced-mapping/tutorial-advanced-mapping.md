@@ -2,7 +2,7 @@
 uid: module-building.tutorial-advanced-mapping
 description: "Tutorial for setting up an advanced mapping configuration between a CQRS Command and a Domain Entity, with corresponding template code generation."
 ---
-# Tutorial: Advanced Mapping
+# Tutorial: Advanced mapping
 
 ## Overview
 
@@ -10,7 +10,7 @@ This tutorial will guide you through setting up an advanced mapping configuratio
 
 ![Advanced mapping](images/advanced-mapping.png)
 
-## Create a new Module Builder Application
+## Create a new Module Builder application
 
 - On the Intent Architect home screen select the _Create a new module_ button on the left under _Get started_.
 - On the create application dialogue set the _Name_ to `ElementMappingModule` and press _NEXT_.
@@ -43,7 +43,7 @@ Highly customizable and configurable designers is a key feature of Intent Archit
 
   ![The "Extend Designers" "Designer Settings" property](images/extend-designers-designer-settings-property.png)
 
-## Define Associations onto which Advanced Mapping configurations will be added
+## Define associations onto which advanced mapping configurations will be added
 
 Defining mapping associations allows users to establish explicit relationships between elements, e.g. between _Commands_ and domain _Classes_, we are then able to add any number of Advanced Mapping configurations onto these associations which users can leverage as needed.
 
@@ -96,7 +96,7 @@ Defining mapping associations allows users to establish explicit relationships b
       return `l 4 8 l -8 0 l 4 -8 Z`;
       ```
 
-## Define the Element Mapping
+## Define the element mapping
 
 Element mappings specify how different element types (like DTOs and Commands) should map to the target (like Domain Classes and Associations). This allows for detailed configuration of how data should be transferred and transformed between different parts of the application.
 
@@ -271,7 +271,7 @@ Ensure the following properties are set:
 
 The implementation of the `ElementMappingTemplate` and `ElementMappingTypeResolver` provides the logic for how the mappings should be executed and ensures that the correct methods and logic are generated based on the defined mappings.
 
-Run the Software Factory and open the solution in Visual Studio.
+Run the Software Factory and open the solution in your IDE.
 
 Open the `ElementMappingTemplatePartial` class. Implement the constructor like this:
 
@@ -366,11 +366,11 @@ var manager = new CSharpClassMappingManager(this);
 manager.AddMappingResolver(new ElementMappingTypeResolver(this));
 ```
 
-## Build and Install the Module
+## Build and install the module
 
 Once the custom module is set up and implemented, we'll cover the process of installing the module into your application. This step makes the new mapping capabilities available for use in the application.
 
-Compile the `ElementMappingModule` project in Visual Studio.
+Compile the `ElementMappingModule` project with `dotnet build`.
 
 Note the location of the created module in the `Build` log:
 
@@ -378,9 +378,9 @@ Note the location of the created module in the `Build` log:
 
 Create a Clean Architecture application in Intent Architect for testing this newly created module. Call it `TestApp`.
 
-To set it up to install the custom module in the `TestApp`, follow the `Install the Module` instructions here: [Install and Run the Module](xref:module-building.tutorial-create-a-template.install-and-run-the-module#install-the-module).
+Install the custom module into `TestApp` from **Manage Modules**, using a module repository that points at the module's build folder. See [](xref:module-building.get-started.set-up-for-ai-module-building).
 
-## Testing the Module
+## Testing the module
 
 Testing the module involves creating domain models and commands within the application and applying the mappings to ensure that the generated code correctly maps between commands and domain entities, confirming the intended functionality.
 

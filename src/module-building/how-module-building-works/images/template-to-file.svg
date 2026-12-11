@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <style>
+    /* Follows the docs site's theme: the page's color-scheme is passed into the image. */
+    @media (prefers-color-scheme: dark) {
+      [fill="#ffffff"] { fill: #131a27; }
+      [fill="#e0f2fe"] { fill: #0c2a3d; }
+      [fill="#f1f5f9"], [fill="#f8fafc"] { fill: #182132; }
+      path[fill="#e2e8f0"] { fill: #1e293b; }
+      rect[fill="#0f172a"] { fill: #0b0f17; }
+      [stroke="#0f172a"] { stroke: #334155; }
+      text[fill="#0f172a"], g[fill="#0f172a"] { fill: #f8fafc; }
+      [fill="#334155"] { fill: #cbd5e1; }
+      [fill="#475569"], [fill="#64748b"] { fill: #94a3b8; }
+      [fill="#0070c0"], [fill="#0284c7"] { fill: #38bdf8; }
+      [stroke="#0284c7"] { stroke: #38bdf8; }
+      [stroke="#64748b"] { stroke: #94a3b8; }
+      [stroke="#e2e8f0"] { stroke: #263043; }
+      [stroke="#cbd5e1"], [stroke="#94a3b8"] { stroke: #475569; }
+      [stroke="#bae6fd"] { stroke: #1e4a63; }
+    }
+  </style>
+  <title id="t">How a template produces a file</title>
+  <desc id="d">A user designs a command called CreateOrder, marked with a Serilog Logging stereotype. A Command Handler template in your module runs once for each command and builds a C# class with the File Builder. The result, CreateOrderHandler.cs, is written into the application.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="429" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- column headings -->
+  <g font-size="14" font-weight="700" letter-spacing="1.2">
+    <text x="24" y="44" fill="#475569">1. THE DESIGN</text>
+    <text x="344" y="44" fill="#0070c0">2. YOUR TEMPLATE</text>
+    <text x="664" y="44" fill="#475569">3. THE FILE</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="24" y="62" width="272" height="276" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="344" y="62" width="272" height="276" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="664" y="62" width="272" height="276" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+  </g>
+
+  <!-- design: a command element -->
+  <rect x="44" y="84" width="232" height="152" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <path d="M44,124 L44,92 Q44,84 52,84 L268,84 Q276,84 276,92 L276,124 z" fill="#e2e8f0"/>
+  <text x="58" y="110" font-size="17" font-weight="700" fill="#0f172a">CreateOrder</text>
+  <text x="264" y="109" font-size="13" fill="#64748b" text-anchor="end">Command</text>
+  <g font-size="15" fill="#334155">
+    <text x="58" y="152">CustomerId : guid</text>
+    <text x="58" y="176">Lines : OrderLine[*]</text>
+  </g>
+  <rect x="58" y="194" width="168" height="28" rx="14" fill="#e0f2fe"/>
+  <text x="142" y="213" font-size="14" font-weight="600" fill="#0070c0" text-anchor="middle">«Serilog Logging»</text>
+  <text x="44" y="276" font-size="16" fill="#475569"><tspan x="44">Users say what they</tspan><tspan x="44" dy="21">want in the design</tspan></text>
+
+  <!-- template -->
+  <text x="364" y="98" font-size="19" font-weight="700" fill="#0f172a">Command Handler</text>
+  <text x="364" y="122" font-size="15" fill="#475569">One file per command</text>
+  <rect x="364" y="138" width="232" height="98" rx="6" fill="#ffffff" stroke="#bae6fd"/>
+  <g font-family="Consolas, 'Cascadia Code', Menlo, monospace" font-size="14" fill="#0f172a">
+    <text x="376" y="166">AddClass($"{Name}Handler")</text>
+    <text x="376" y="192">if (logging)</text>
+    <text x="407" y="216">AddLogger();</text>
+  </g>
+  <text x="364" y="276" font-size="16" fill="#475569"><tspan x="364">Decides how it becomes</tspan><tspan x="364" dy="21">code, in C#</tspan></text>
+
+  <!-- file -->
+  <text x="684" y="96" font-size="15" font-weight="600" fill="#7dd3fc">CreateOrderHandler.cs</text>
+  <g font-family="Consolas, 'Cascadia Code', Menlo, monospace" font-size="14" fill="#e2e8f0">
+    <text x="684" y="132"><tspan fill="#38bdf8">class</tspan> CreateOrderHandler</text>
+    <text x="684" y="154">{</text>
+    <text x="715" y="176">ILogger _logger;</text>
+    <text x="715" y="204">Task Handle(</text>
+    <text x="746" y="226">CreateOrder cmd)</text>
+    <text x="715" y="248">{ <tspan fill="#64748b">…</tspan> }</text>
+    <text x="684" y="270">}</text>
+  </g>
+  <text x="684" y="310" font-size="16" fill="#94a3b8">Written into the application</text>
+
+  <!-- arrows -->
+  <g stroke="#0284c7" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+    <line x1="298" y1="200" x2="340" y2="200"/>
+    <line x1="618" y1="200" x2="660" y2="200"/>
+  </g>
+
+  <text x="24" y="390" font-size="16" fill="#475569">Design a second command, and the same template generates a second handler. No new module code.</text>
+</svg>

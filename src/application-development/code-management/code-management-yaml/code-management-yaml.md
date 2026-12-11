@@ -64,7 +64,7 @@ Here, the entire file is managed by Intent Architect.
 
 ## Default behaviour
 
-By default, templates operate in `Merge` mode. This default can be changed in the [settings](xref:module-building.application-settings) for your application:
+By default, templates operate in `Merge` mode. This default can be changed in the settings for your application:
 
 ![Yaml Merger Settings](images/yaml-merger-settings.png)
 

@@ -124,7 +124,7 @@ Available from:
 
 ### Generating and augmenting Markdown files
 
-Modules can now generate and augment Markdown files using the new `MarkdownFile` builder, available through the [Creating Markdown Templates](xref:module-building.templates-general.creating-markdown-templates) templating method. This opens up new capabilities for generating AI context files such as agent skill definitions and coding instructions alongside your application's source code, as well as composing and extending them based on your architectural intent.
+Modules can now generate and augment Markdown files using the new `MarkdownFile` builder, available through the Creating Markdown Templates templating method. This opens up new capabilities for generating AI context files such as agent skill definitions and coding instructions alongside your application's source code, as well as composing and extending them based on your architectural intent.
 
 ![AI Skill Extensions](./images/mark-down-template.png)
 

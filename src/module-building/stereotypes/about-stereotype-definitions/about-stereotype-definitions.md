@@ -1,119 +1,141 @@
 ---
 uid: module-building.stereotypes.about-stereotype-definitions
-description: "Reference for Stereotype Definitions: target mode, apply mode, property types (text box, checkbox, select, lookup), and display/validation configuration."
-remarks: |
-    Might need to link a "package" article to the phrase "are accessible" to explain how to reference packages with stereotypes.
-    Also one might need to explain how to write functions for Display Text fields.
+description: "What a stereotype definition is: a set of properties a module adds to elements in a designer, so developers can opt elements in or configure them. Covers how templates read stereotypes, target and apply modes, and every property and control type."
 ---
-# About Stereotype Definitions
+# Stereotype definitions
 
-Stereotypes can only be created and applied in Intent Architect Designers if their `Stereotype Definitions` are accessible. These Definitions need to be created first and can often be found when a [Module](xref:application-development.applications-and-solutions.about-modules) is installed in your Application. They offer a blueprint that Intent Architect can recognize when trying to apply them.
+A **stereotype** is a named set of properties applied to an element in a designer, such as **Detailed Logging** on a command or **Scheduled Job Settings** on a job. A **stereotype definition** is what your module adds to make one available: its name, which elements it can be applied to, and its properties.
 
-![How the base properties of Stereotype Definitions look like](images/stereotype-definition-base-properties.png)
+Stereotypes are how developers tell your module what they want for each element, without changing the designer. Use one to:
 
-| Property     | Value                      | Description                                                                                                                                                                                         |
-|--------------|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Target Mode  | Elements of Type           | Only allows the Stereotype to be applied on Elements found in the `Target` property.                                                                                                                |
-|              | Elements that reference    | Only allows the Stereotype to be applied on Elements' attributes/fields or associations that reference the Elements found in the `Target` property.                                                 |
-|              | All elements               | No constraints on where the Stereotype can be applied.                                                                                                                                              |
-| Target       | Elements found in Designer | The Element types upon which the Stereotype Definition may be applied.                                                                                                                              |
-| Apply mode   | Manually                   | The user has to explicitly apply a Stereotype on a `Target` Element.                                                                                                                                |
-|              | On element created         | When a `Target` Element is created, the Stereotype is automatically applied but it can be removed.                                                                                                  |
-|              | Always                     | The Stereotype exists permanently on any `Target` Element and cannot be removed (as long as the Stereotype Definition exists).                                                                      |
-| Icon         | Formatted Text             | [Change the icon](xref:application-development.user-interface.how-to-use-the-change-icon-dialogue) for the Stereotype by pressing the button with an ellipses.                                                                      |
-| Display Icon | Check box                  | When selected, the Stereotype's icon will appear in the tree node and visual modellers for elements on which it is applied.                                                                         |
-| Display Text | Function                   | Using the Javascript language, write a formatted text string that will be used by the Designer to add a Display Text where available. Example: `` return `[${properties["Router Link"].value}]` ``. |
-| Order        | Number                     | Each Stereotype can be ordered according to this numerical value (in ascending order) in the Properties panel located on the right hand side in Intent Architect within a designer.                 |
+- **let developers opt in.** Generate code only for the elements that have the stereotype.
+- **configure an element.** Read the stereotype's properties to decide what to generate, such as a job's interval. See [](xref:how-to.add-your-own-concepts-to-the-designers).
 
-## Stereotype Properties
+![The Services designer with CreateCustomerCommand selected, and the Detailed Logging stereotype with Log Request Body ticked in its properties](images/command-with-detailed-logging.png)
+_A stereotype applied to a command, as developers see it in the properties panel._
 
-Stereotypes Definitions allow any number of Properties to be added to them. Property names must be unique per Stereotype Definition. By default Stereotype Definition Properties have their `Control Type` set to `Text Box` which allows capturing of free text, but there are many other `Control Types` which can be selected.
+## Add one
 
-![How the properties of Stereotype Definition Properties look like](images/stereotype-definition-property-properties.png)
+In the **Module Builder**, right-click the package or a folder and select **New Stereotype-Definition**. Set its **Target Mode** and **Targets** to the elements it can be applied to, and its **Apply Mode** to how it gets there. Then right-click it and add a property for each value developers set.
 
-| Property             | Type                  | Description                                                                                                                                                                                 |
-|----------------------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Name                 | Text                  | Specify a friendly name for the Property, spaces and punctuation are allowed.                                                                                                               |
-| Control Type         | Type                  | Allows the Property to capture a single line of free text that represents a string. See [here](#control-types) for more detail.                                                             |
-| Default Value        | Control Type Value    | Specify a default value in for this Property depending on the Control Type specified.                                                                                                       |
-| Placeholder          | Text                  | Specify a description for this Property's input field which a user of the Stereotype can see which describes what is expected.                                                              |
-| Is Active Function   | Javascript            | Write a script that returns `true`/`false` in order to determine if the Property will be visible/hidden or not. By default this will be Active.                                             |
-| Is Required Function | Javascript            | Write a script that returns `true`/`false` in order to determine if the a value is required for this Property which is validated by Intent Architect. By default this will not be required. |
+The designer that owns the target elements must be available to the Module Builder. Install the module that owns it into your Module Builder application, **metadata only**. See [Use another module in yours](xref:module-building.module-distribution#use-another-module-in-yours).
 
-### Control Types
+In an application, developers apply a stereotype by selecting the element and pressing <kbd>F3</kbd> (**Apply Stereotype**), unless its apply mode applies it for them.
 
-#### Text Box
+## Read it in a template
 
-Allows the Property to capture a single line of free text that represents a string.
+When you run the Software Factory on the module, it generates extension methods for each element type a stereotype targets. For a **Detailed Logging** stereotype on commands, with a **Log Request Body** checkbox:
 
-![Property of type Text Box featured on a Stereotype](images/control-type-textbox-example.png)
+```csharp
+// Is it applied?
+if (!Model.HasDetailedLogging())
+{
+    return;
+}
 
-#### Number
-
-Allows only the capture of a Numerical integer value for this Property.
-
-![Property of type Number featured on a Stereotype](images/control-type-number-example.png)
-
-#### Checkbox
-
-Presents a checkbox to capture a boolean value for the Property.
-
-![Property of type Checkbox featured on a Stereotype](images/control-type-checkbox-example.png)
-
-#### Text Area
-
-Allows the Property to capture multiple-lines of free text that represents a string.
-
-![Property of type Text Area featured on a Stereotype](images/control-type-textarea-example.png)
-
-#### Select/Multi-select
-
-##### Options
-
-Provides an additional `Options` field where the Developer can specify explicit options which can be selected for that Stereotype Property.
-
-![Example of the Option Select Property type](images/control-type-select-options-example-definition.png)
-
-![Property of type Select Options featured on a Stereotype](images/control-type-select-options-example.png)
-
-##### Lookup element
-
-Provides an additional `Lookup types` field where the Developer can select Element types in order to make the Property a dropdown control that features instances of those Element types.
-
-![Example of the Element Select Property type](images/control-type-select-lookup-element-example-definition.png)
-
-![Property of type Select Element Lookup featured on a Stereotype](images/control-type-select-lookup-element-example.png)
-
-##### Lookup Children
-
-Provides additional `Root Type Function` and `Lookup types` fields where a Developer can determine which Element type's "child elements" can be selected. Use the `Lookup types` to select the Child-Element to be selected and specify the function to evaluate how to determine the Parent-Element in the `Root Type Function` field.
-
-Example of selecting `Enum Literals` from a previously selected `Enum`:
-
-![Example of the Element Select Property type](images/control-type-select-child-element-example-definition-1.png)
-
-![Example of the Child Element Select Property type](images/control-type-select-child-element-example-definition-2.png)
-
-Root Type Function expression:
-
-```js
-return properties['Enum Selection'].value;
+// Read a property.
+var logRequestBody = Model.GetDetailedLogging().LogRequestBody();
 ```
 
-![Property of type Select Child Element Lookup featured on a Stereotype](images/control-type-select-child-element-example.png)
+Each property becomes a method named after it, typed by its control type: a checkbox returns `bool`, a number returns `int?`, and a text box returns `string`. Use `TryGetDetailedLogging(out var stereotype)` to check and read in one step.
 
-#### Javascript Function
+## Stereotype definition settings
 
-Exposes the Property as a Javascript type field where the Developer can use the built in Javascript editor to define a script which can be leveraged by other Stereotype Properties or Designer elements.
+![The Export Settings stereotype definition selected in the Module Builder, with its settings in the properties panel](images/stereotype-definition-base-properties.png)
+_A stereotype definition's settings in the Module Builder._
 
-![Property of type Javascript featured on a Stereotype](images/control-type-javascript-example.png)
+| Setting                | Meaning |
+|------------------------|---------|
+| Name                   | The stereotype's name, as developers see it. Template methods are named after it. |
+| Hint                   | Markdown shown below the stereotype's name in the properties panel. Use it to say what the stereotype does. |
+| Target Mode            | Which elements it can be applied to: **All elements**, **Elements of Type** (the **Target Types**), **Elements that Reference** (attributes, parameters and association ends whose type is one of the **Target Reference Types**), or **Filter by Function** (elements for which **Target Filter Function** returns `true`). |
+| Target Types           | The element types it can be applied to. |
+| Is Trait               | Makes the stereotype a trait: an association or reference that targets the trait can target any element that has it, whatever its type. **Trait Storage Mode** sets whether it's stored on the elements or on the package. |
+| Apply Mode             | **Manually**: developers apply it themselves. **On element created**: applied when a target element is created, and developers can remove it. **Always**: always applied and can't be removed, so every element of a type gets the same settings. |
+| Icon                   | The stereotype's [icon](xref:application-development.user-interface.how-to-use-the-change-icon-dialogue). |
+| Display Icon           | A JavaScript function that returns `true` to show the icon next to elements that have the stereotype, in the tree and on diagrams. |
+| Display Text           | A JavaScript function that returns text to show next to those elements. For example: `` return `[${properties["Router Link"].value}]` ``. |
+| Display as Text        | Adds the **Display Text** to the element's own text. |
+| Display as Annotation  | Shows the **Display Text** as an annotation next to the element. |
+| Order                  | Where the stereotype appears in the properties panel, lowest first. Stereotypes with the same order are sorted by name. |
+| Allow Multiple Applies | Lets developers apply the stereotype to the same element more than once. |
+| On Applied Script      | JavaScript that runs when the stereotype is applied to an element. |
+| On Changed Script      | JavaScript that runs when one of its property values changes. |
+| On Removed Script      | JavaScript that runs when it's removed from an element. |
+| Validate Function      | JavaScript that returns an error message when the element is invalid, or nothing when it's valid. The error shows on the element like any other validation error. |
 
-#### Icon
+The scripts and functions run with the [designer scripting](xref:module-building.designers.designer-scripting) API, with the element and the stereotype's `properties` available.
 
-Exposes the Property as a standard Icon selector which acts in the same manner as the `Icon` property found on the Stereotype Definition itself.
+## Property settings
 
-![Property of type Icon featured on a Stereotype](images/control-type-icon-example.png)
+Right-click the definition and select **New Property** for each value developers set. Property names must be unique within a stereotype definition.
 
-## See also
+![The File Name property of the Export Settings stereotype selected, with its settings in the properties panel](images/stereotype-definition-property-properties.png)
+_A Text Box property's settings._
 
-- [](xref:module-building.stereotypes.how-to-use-stereotypes)
+| Setting              | Meaning                                                                                       |
+|----------------------|-----------------------------------------------------------------------------------------------|
+| Name                 | The property's name, as developers see it. Spaces are allowed.                                |
+| Control Type         | How the value is captured. See [Control types](#control-types).                               |
+| Default Value        | The value the property starts with.                                                           |
+| Placeholder          | A hint shown in the empty field.                                                              |
+| Is Active Function   | JavaScript that returns `true` to show the property, or `false` to hide it. Shown by default. |
+| Is Required Function | JavaScript that returns `true` when a value is required. Not required by default.             |
+
+## Control types
+
+This **Export Settings** stereotype has a property of most control types. Applied to an entity, developers see it like this:
+
+![The Customer class in the Domain designer, with the Export Settings stereotype in its properties panel showing a text box, text area, number, checkbox, three selects, a JavaScript function and an icon](images/stereotype-applied-control-types.png)
+_One property of most control types, as developers see them._
+
+| Control Type        | Captures |
+|---------------------|----------|
+| Text Box            | A single line of text. |
+| Text Area           | Several lines of text. |
+| Number              | A whole number. |
+| Decimal             | A number with decimals. |
+| Checkbox            | `true` or `false`. |
+| Select              | One value from a list. See [Select options](#select-options). |
+| Multi-select        | Several values from a list, from the same sources as **Select**. |
+| Javascript Function | A script, written in the built-in editor. See [JavaScript functions](#javascript-functions). |
+| Icon                | An icon, chosen the same way as the stereotype's own **Icon**. |
+| Item List           | A list of rows. Set **Item Type** to another stereotype definition: its properties are each row's fields. |
+
+### Select options
+
+**Option Source** sets where a select or multi-select gets its list.
+
+**Options** are values you list in the **Options** setting. Here, **Format** offers CSV, JSON and Excel:
+
+![The Format property with Control Type Select, Option Source Options and the values CSV, JSON and Excel](images/control-type-select-options-example-definition.png)
+
+**Lookup Element** lists the elements of the types in **Lookup Types**. Here, **Related Entity** lists every class:
+
+![The Related Entity property with Control Type Select, Option Source Lookup Element and Lookup Types Class](images/control-type-select-lookup-element-example-definition.png)
+
+**Lookup Children** lists the children of the element that **Root Type Function** returns, filtered to **Lookup Types**. Use it with another property to choose in two steps. Here, **Status Enum** chooses an enum:
+
+![The Status Enum property with Control Type Select, Option Source Lookup Element and Lookup Types Enum](images/control-type-select-child-element-example-definition-1.png)
+
+Then **Status Value** lists that enum's literals:
+
+![The Status Value property with Control Type Select, Option Source Lookup Children, a root function and Lookup Types Enum-Literal](images/control-type-select-child-element-example-definition-2.png)
+
+```js
+return properties['Status Enum'].value;
+```
+
+**Lookup Stereotypes** lists the stereotype definitions in the package.
+
+### JavaScript functions
+
+A **Javascript Function** property holds a script that your module or designer runs later. Set **Type Definitions** to the API the script runs against, so the editor offers completion for it, such as **Element Direct Api** for a script that runs on an element.
+
+![The Row Filter property with Control Type Javascript Function, Type Definitions Element Direct Api and a default value of return true](images/control-type-function-definition.png)
+
+## Related
+
+- [](xref:how-to.enforce-your-architecture-rules) - offer developers only the choices you allow.
+- [](xref:how-to.add-your-own-concepts-to-the-designers) - add a setting and a menu option to an existing designer.
+- [](xref:module-building.templates-csharp.about-csharp-templates) - generate code from the elements a stereotype is applied to.

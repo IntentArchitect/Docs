@@ -1,23 +1,29 @@
 ---
 uid: module-building.debugging-modules
-description: "How to attach a debugger to the Software Factory Execution process when developing Intent Architect modules, enabling breakpoints to be hit in module code."
+description: "How to find out why a module misbehaves: let your agent read the Software Factory logs, or attach a debugger to the Software Factory and step through your module's code."
 ---
-# Debugging Modules
+# Debugging modules
 
-When developing Modules, it's very useful to be able to debug code inside the Module. Intent Architect supports this by pausing the Software Factory Execution process in order to allow you to connect a debugger to the running process.
+When a module fails or generates the wrong output, start with the logs. Attach a debugger only when you need to step through the code yourself.
 
-For example, to debug using Visual Studio:
+## Let your agent read the logs
 
-1. Run the Software Factory Execution in _DEBUG_ mode by clicking on the down arrow next to the _Run Software Factory_ button and then selecting _Run with Debugging_. The Software Factory Execution will launch and pause with a `Attach Debugger` dialog awaiting for confirmation to proceed.
+Every Software Factory run writes a log file, with each step of the run and the full exception when something fails. Your agent can read these files, so you can describe the problem and ask it to find the cause, such as which template failed and on which element.
 
-    ![Attach Debugger](images/attach-debugger.png)
+To read them yourself, select your profile icon on the toolbar, then **Open Logs Folder**. Software Factory runs log to the `software-factory` folder, one file per run, named `sf-<id>-<process-id>-<date>.log`.
 
-2. Use the process ID or Name to attach the debugger in your IDE.
+## Attach a debugger
 
-    ![Attach Debugger in VS](images/visual-studio-attach-debugger.png)
+To step through your module's code, such as a template or factory extension:
 
-3. Click the `OK` button on the `Attach Debugger` dialog.
+1. Build your module in **Debug**, and install that build into your test application.
+2. Set breakpoints in your module's code in your IDE, such as Visual Studio or Rider.
+3. In Intent Architect, select the arrow next to **Run Software Factory** on the test application, then **Run with Debugging** (Shift+F5). The run pauses with an **Attach Debugger** dialog that shows its process ID.
+4. In your IDE, attach to that process. In Visual Studio, select **Debug** > **Attach to Process**, and search for the process ID.
+5. Select **OK** on the **Attach Debugger** dialog. The run continues, and stops at your breakpoints.
 
-The breakpoints in your module will now be hit:
+Your agent can also start a run with debugging, so you can attach and step through while it watches the result.
 
-<p><video style="max-width: 100%" muted="true" loop="true" autoplay="true" src="videos/debugging-a-module.mp4"></video></p>
+## Next steps
+
+- [](xref:module-building.how-module-building-works) - where each part of a module runs.

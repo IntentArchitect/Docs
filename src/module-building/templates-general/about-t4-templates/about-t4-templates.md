@@ -2,11 +2,11 @@
 uid: module-building.templates-general.about-t4-templates
 description: "An introduction to T4 text templates as a code-generation option in Intent Architect modules, covering text blocks, control blocks, and key syntax."
 ---
-# About T4 Templates
+# T4 templates
 
 This article serves the purpose of informing the reader about the essentials of T4 which is an option for creating Templates in your [Modules](xref:application-development.applications-and-solutions.about-modules).
 
-## What T4 Templates are
+## What T4 templates are
 
 > ...a T4 text template is a mixture of text blocks and control logic that can generate a text file. The control logic is written as fragments of program code in Visual C# ... The generated file can be text, such as a web page, or a resource file, or program source code in any language.
 >
@@ -25,7 +25,7 @@ Similar concepts in other languages and frameworks:
 > [!NOTE]
 > If you're using Visual Studio (for Windows), we recommend installing an extension to add syntax highlighting support for `.tt` files, such as [tangible T4 Editor](https://t4-editor.tangible-engineering.com/T4-Editor-Visual-T4-Editing.html), [devart T4 editor](https://www.devart.com/t4-editor/) or [T4Editor by Tim Maes](https://marketplace.visualstudio.com/items?itemName=TimMaes.t4editor).
 
-## T4 Text Blocks and Control Blocks
+## T4 text blocks and control blocks
 
 Assume the following template as an example (headers still to follow):
 
@@ -63,9 +63,9 @@ namespace <#= Namespace #>
 }
 ```
 
-### Code Blocks
+### Code blocks
 
-#### Standard Code Blocks
+#### Standard code blocks
 
 Notice the use of these symbols: `<#`, `#>`.
 
@@ -92,7 +92,7 @@ It will generate this (including the whitespace found on that line):
         public int Age { get; set; }
 ```
 
-#### Expression Code Blocks
+#### Expression code blocks
 
 Notice the use of these symbols: `<#=`, `#>`. Those are markers that tell the T4 engine that the content between them are (expression) control blocks and not text blocks or directives.
 
@@ -102,13 +102,13 @@ Notice the use of these symbols: `<#=`, `#>`. Those are markers that tell the T4
 
 This piece of code will instruct the T4 engine to execute the code expression inside it, expect a result and write out the result to the template at runtime.
 
-So if `attribute.Name` was `firstName` at runtime, it will first evaluate the expression `attribute.Name`, evoke `ToPascalCase()` on that result which will produce `FirstName` and write out `FirstName` in the position where this Control Block is located in the template. You will find an example in the Standard Control Block section.
+So if `attribute.Name` was `firstName` at runtime, it will first evaluate the expression `attribute.Name`, invoke `ToPascalCase()` on that result which will produce `FirstName` and write out `FirstName` in the position where this Control Block is located in the template. You will find an example in the Standard code blocks section.
 
-### Text Blocks
+### Text blocks
 
 This is text content that will be directly written to the output generated file. These blocks (as mentioned before) may be situated between (standard) code blocks which would mean that based on the control logic, it will be manipulated or it may have (expression) code blocks which will substitute values or expressions inside them.
 
-## T4 Template Header Directives
+## T4 template header directives
 
 The next section to cover are the Header Directives. This is at least 1 line of code on top of your T4 file that typically look like this:
 
@@ -126,7 +126,7 @@ The next section to cover are the Header Directives. This is at least 1 line of 
 
 Notice the use of these symbols: `<#@` and `#>`. Those are markers that tell the T4 engine that the content between them are directives and not text blocks or control blocks. Directives gives the T4 engine clear instructions on how to generate the content that follows after them.
 
-### Template Directive
+### Template directive
 
 ```csharp
 <#@ template language="C#" inherits="CSharpTemplateBase<object>" #>
@@ -134,7 +134,7 @@ Notice the use of these symbols: `<#@` and `#>`. Those are markers that tell the
 
 Instructs the T4 template that the control logic should be interpreted as C# code and that the template control logic should inherit a .NET class `CSharpTemplateBase<object>`. This will expose any methods, properties, etc. to the template which the developer can leverage when developing templates for their own Modules.
 
-### Output Extension Directive
+### Output extension directive
 
 ```csharp
 <#@ output extension=".cs" #>
@@ -142,7 +142,7 @@ Instructs the T4 template that the control logic should be interpreted as C# cod
 
 This directive is typically not needed for designing templates for your Modules, but it sometimes is handy to tell your IDE what kind of output file extension you're busy with so that you *might* get some syntax color highlighting for the actual template content and not just for the control logic blocks.
 
-### Namespace Directive
+### Namespace directive
 
 ```csharp
 <#@ import namespace="System.Collections.Generic" #>

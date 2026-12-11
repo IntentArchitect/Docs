@@ -148,7 +148,7 @@ If you have custom modules which you wish to distribute and don't want to go the
 
 For more information on deploying a Module Server, refer to the [](xref:tools.module-server) article.
 
-Alternatively, Intent Architect can host your custom modules privately for your organization on its own Module Server, see [Distributing modules using the Intent Architect Module Server](xref:module-building.module-distribution#distributing-modules-using-the-intent-architect-module-server).
+Alternatively, Intent Architect can host your custom modules privately for your organization on its own Module Server, see [Distributing modules using the Intent Architect Module Server](xref:module-building.module-distribution#publish-to-the-intent-architect-module-server).
 
 ## Configure your Development Environment
 

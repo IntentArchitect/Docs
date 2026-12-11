@@ -235,7 +235,6 @@ When a static content template's output is set to a solution folder, it will now
 
 Additionally, it is now possible to set an output folder prefix for the file system output path of the static content files.
 
-For more information refer to the [](xref:module-building.templates-general.how-to-generate-static-files) article.
 
 Available from:
 

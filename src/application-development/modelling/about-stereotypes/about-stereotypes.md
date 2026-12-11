@@ -26,7 +26,3 @@ Stereotypes not only offer a form of "tagging" on Elements found in Intent Archi
 ## Making your own
 
 Stereotypes can be defined by the use of Stereotype Definitions, refer to this [article](xref:module-building.stereotypes.about-stereotype-definitions) for further details.
-
-## See also
-
-- [](xref:module-building.stereotypes.how-to-use-stereotypes)

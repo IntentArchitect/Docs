@@ -1,68 +1,63 @@
 ---
-uid: module-building.apis.backwards compatibility
-description: "How Intent Architect handles backwards compatibility for module APIs: breaking changes are categorised, communicated, and mitigated for platform and modules."
+uid: module-building.apis.backwards-compatibility
+description: "Keep your modules working as Intent Architect and the modules they build on move forward: when breaking changes can happen, what to check before you upgrade, how to pin the SDK and the Intent Architect versions your module supports, and the minimum Intent Architect version for each SDK version."
 ---
-# Backwards compatibility for module building APIs
+# Keep your modules compatible with Intent Architect
 
-Ensuring backwards compatibility in our module building related APIs is a fundamental principle that guides our development process. We take a meticulous approach to prevent breaking changes, minimizing disruption for our users and ensuring a stable ecosystem. This article outlines our approach to handling breaking changes, our internal processes to mitigate risks, and the policies we have in place to communicate these changes effectively.
+Your module is built against the `Intent.SoftwareFactory.SDK` package and the packages of the modules it builds on, such as `Intent.Modules.Common.CSharp`. As long as those stay on versions your applications' Intent Architect supports, your module keeps working, and you choose when to move it forward.
 
-## Types of breaking changes
+## When breaking changes can happen
 
-We categorize breaking changes into two primary areas:
+- **Intent Architect** only breaks the APIs modules use in a major version. The release notes say what changed and how to update. Before that, the previous SDK marks anything that is going away as `[Obsolete]`, so your build warns you early.
+- **Major versions install side by side.** Each one is a separate application, so you can update your modules on your own schedule.
+- **Modules** raise their major version when they break their own APIs, such as a template's public members or the `Api` classes they generate. Their release notes describe the change.
 
-### Changes in Intent Architect
+Minor and patch versions never contain breaking changes. Intent Architect tests every release against previously released modules, so modules built against an older SDK keep loading.
 
-If breaking changes occur in Intent Architect, they are only introduced during major version upgrades. Our approach includes:
+## Before you upgrade
 
-- **Highlighting breaking changes in release notes** - Each major release includes detailed notes explaining the changes and their impact.
-- **Providing migration guidance** - Our documentation outlines clear steps for upgrading and adapting to the changes.
-- **Using the [Obsolete attribute](https://learn.microsoft.com/dotnet/api/system.obsoleteattribute) and XML documentation** - Previous versions of the SDK include these markers to help developers transition smoothly.
-- **Creating transition SDK versions** - If necessary, we release a minor or patch SDK version on the previous major version that maintains compatibility while offering migration documentation.
-- **Hands-on assistance** - Our support team makes itself available to assist with module updates required for transitioning from obsolete and/or removed APIs.
-- **Allowing side-by-side installation of major versions** - Each major version of Intent Architect is installed as an independent application meaning that major versions can be run side-by-side with each other on the same computer. This prevents users from accidentally upgrading to an incompatible version and for custom module upgrades to happen within your own timelines.
-- **Version compatibility enforcement** - Modules and application templates define their compatible Intent Architect versions, ensuring they are hidden by default from incompatible versions.
+When you move your module to a newer SDK, or to newer versions of the modules it builds on, ask your agent to do the upgrade and check it, or work through these steps yourself:
 
-### Changes in Modules
+1. **Read the release notes** of Intent Architect and of each module you update.
+2. **Update the package references** in your module's `.csproj`, then build. Fix every `[Obsolete]` warning now, while the old API still works.
+3. **Raise the minimum Intent Architect version** your module supports, if the new SDK needs it. See [Choose the versions you support](#choose-the-versions-you-support).
+4. **Raise your module's version,** and update the `dependency` versions in the `.imodspec` for any module whose newer features you now rely on.
+5. **Try it in an application.** Install the new version, run the Software Factory and build. Run the Software Factory a second time to check that it leaves every file unchanged.
 
-Modules may depend on each other, so breaking changes are managed with caution. Our approach includes:
+## Choose the versions you support
 
-- **Major version increments** - Any breaking change in a module triggers a major version bump.
-- **Release notes and migration documentation** - We highlight necessary upgrade steps and provide thorough documentation in module release notes.
-- **Hands-on assistance** - Our support team makes itself available to assist with module updates required for transitioning from obsolete and/or removed APIs.
-- **Interoperability dependency management** - Modules can use an "interoperability" module dependency type which can be used to detect and upgrade other installed modules which have become incompatible with a module change. As automatic of upgrading of other modules may not always be appropriate, this option should be carefully considered before being employed.
+Two settings decide which Intent Architect versions your module works with:
 
-## Frequency of creaking changes
+- **The SDK version** in your `.csproj` sets the oldest Intent Architect version your module can run on. Each SDK version needs at least the Intent Architect version listed in [the tables below](#minimum-intent-architect-version-for-each-sdk).
+- **`supportedClientVersions`** in your `.imodspec` is the range of Intent Architect versions you declare, such as `[5.1.0-a,6.0.0)`. Intent Architect hides your module from versions outside that range. See [](xref:module-building.module-manifest).
 
-### Intent Architect
+Keep them in step. When you run the Software Factory on your module, it checks that the lower bound of `supportedClientVersions` is at least the version your SDK needs, and reports an error if it isn't.
 
-- Breaking changes only occur in major version updates.
-- The last breaking changes occurred in versions 2 and 3, with version 4 remaining fully backwards compatible.
-- While the Intent Architect tool itself does not strictly follow semantic versioning, our general approach is:
-  - **Patch updates** focus on bug fixes and minor improvements.
-  - **Minor version updates** introduction of note-worthy features.
-  - **Major version updates** occur when breaking changes are necessary or significant new features are introduced.
+To reach the most applications, pin the SDK to the oldest version that has the APIs you use, rather than the latest:
 
-### Modules
+```xml
+<PackageReference Include="Intent.SoftwareFactory.SDK" Version="3.14.0" />
+```
 
-- Breaking changes result in major version updates.
-- It has been rare that module major version bumps have occurred for compatibility reasons in the past and they have been mostly due to major versions bumps of Intent Architect itself.
+Use an exact version, not a floating one such as `3.*`, so a restore never moves your module to an SDK that needs a newer Intent Architect.
 
-## Risk mitigation and change control measures
+## Modules that depend on other modules
 
-To ensure a stable ecosystem, we implement rigorous internal processes:
+Each `dependency` in your `.imodspec` names the oldest version of that module yours works with. Applications that install your module get at least that version. Raise it only when you use something that version doesn't have, so you don't force upgrades on the applications that use your module.
 
-- **Breaking changes in non-major versions are prohibited**.
-- **Major version updates require internal discussion and justification** - We carefully evaluate whether a breaking change is truly necessary and that associated improvements justify the potential inconvenience to module authors.
-- **Comprehensive testing in CI environments**:
-  - We create test cases for new and updated modules.
-  - Our CI server runs integration tests using the [Software Factory CLI](xref:tools.software-factory-cli).
-  - For existing modules our CI server downloads the original immutable module artifacts to detect binary compatibility issues between the .NET assemblies inside of them.
-- **Major Intent Architect updates require module version alignment**:
-  - If Intent Architect undergoes a major version update, all dependent modules receive version bumps with updated compatibility ranges.
+An **interoperability** rule installs a module automatically when another module is present. Because it updates applications without asking, use it with care. See [Interoperability](xref:module-building.module-manifest#interoperability).
 
-## `Intent.SoftwareFactory.SDK` compatibility reference
+## Get help
 
-The table below shows the minimum version of Intent Architect required when using a particular particular version of the [Intent.SoftwareFactory.SDK](https://www.nuget.org/packages/Intent.SoftwareFactory.SDK) NuGet package:
+If your module uses an API that was made obsolete or removed, and the release notes don't cover your case, contact Intent Architect support.
+
+## Minimum Intent Architect version for each SDK
+
+A module built against a version of an SDK package needs at least the Intent Architect version listed for it.
+
+### `Intent.SoftwareFactory.SDK`
+
+The [Intent.SoftwareFactory.SDK](https://www.nuget.org/packages/Intent.SoftwareFactory.SDK) NuGet package:
 
 |SDK version   |Minimum required Intent Architect version|
 |--------------|-----------------------------------------|
@@ -100,7 +95,7 @@ The table below shows the minimum version of Intent Architect required when usin
 > [!NOTE]
 > SDK versions prior to `3.4.1` have not been captured.
 
-## `Intent.Persistence.SDK` compatibility reference
+### `Intent.Persistence.SDK`
 
 |SDK version   |Minimum required Intent Architect version|
 |--------------|-----------------------------------------|
@@ -110,5 +105,3 @@ The table below shows the minimum version of Intent Architect required when usin
 
 > [!NOTE]
 > SDK versions prior to `1.0.1` have not been captured.
-
-[](#intentpersistencesdk-compatibility-reference)

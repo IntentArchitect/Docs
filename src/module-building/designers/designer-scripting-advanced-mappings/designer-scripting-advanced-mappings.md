@@ -3,21 +3,13 @@ uid: module-building.designers.designer-scripting-advanced-mappings
 description: "How to programmatically create Invocation, Data, and Filter advanced mappings between designer elements, with examples for commands, queries, and collections."
 ---
 
-# Designer Scripting: Advanced Mappings
+# Designer scripting: advanced mappings
 
-Learn how to automate advanced mapping creation using scripts. This guide is for module builders and developers who want to programmatically create mappings between designer elements.
+A [designer script](xref:module-building.designers.designer-scripting) can create advanced mappings between elements, such as from a command's fields to an entity's attributes. This page shows how to create field-to-field, filter and collection mappings, and how to read and check the mappings that exist.
 
-## What You'll Learn
+## What advanced mappings are
 
-This guide covers:
-- Creating basic field-to-field mappings
-- Mapping collections and nested objects
-- Querying and validating existing mappings
-- Common patterns and troubleshooting
-
-## What Are Advanced Mappings?
-
-Advanced Mappings are **blueprints for code generation**. When you map a `CreateOrder` command to an `Order` entity, you're telling templates:
+An advanced mapping tells templates how one element becomes another. When you map a `CreateOrder` command to an `Order` entity, you're telling templates:
 - Which constructor or method to call (**Invocation Mapping**)
 - Which fields map to which properties (**Data Mapping**)
 - How to filter or query data (**Filter Mapping**)
@@ -43,7 +35,7 @@ var order = new Order
 
 > [!IMPORTANT]
 > 
-> Before running any examples, execute this comprehensive setup script. It creates all the model elements needed for every example in this guide.
+> Before running any examples, run this setup script. It creates all the model elements needed for every example in this guide.
 
 #### Step 1: Domain designer setup
 
@@ -353,7 +345,7 @@ OrderLines = command.OrderLines.Select(line => new OrderLine
 
 ---
 
-### Example 4: Query and Validate Mappings
+### Example 4: Query and validate mappings
 
 Check existing mappings and find unmapped fields.
 
@@ -421,12 +413,25 @@ await dialogService.info(results);
 
 ---
 
-// Querying mappings
-action.getAdvancedMappings()                  // Get all mappings
-action.getAdvancedMapping(typeId)             // Get specific mapping type
-mapping.getMappedEnds()                       // Get all mapped ends
+### Map by name
 
-## Common Issues
+`mapEnd` and `mapExpression` take paths of names as well as IDs, and throw an error that names the part of a path they can't find, instead of doing nothing. You can leave out the mapping type when there's only one:
+
+```javascript
+let mapping = action.createAdvancedMapping(command.id, entity.id);
+
+// command.RefNo → Order.RefNo
+mapping.mapEnd(["CreateOrder", "RefNo"], ["Order", "RefNo"]);
+
+// An expression instead of a single source field
+mapping.mapExpression(["Order", "TotalAmount"], "{TotalAmount}");
+```
+
+`mapExpression` sets a target end's value without linking a source. A literal value such as `"0"` is kept only when the mapping type accepts literals. The Create Entity mapping above doesn't, so a literal there maps nothing.
+
+To undo a mapping, `mapping.removeMappedEnd(targetPath)` removes one mapped end and `mapping.delete()` removes the whole mapping.
+
+## Common issues
 
 ### Duplicate mappings
 
@@ -457,9 +462,9 @@ if (!action) {
 [command.id, streetField.id]
 ```
 
-## Quick Reference
+## Quick reference
 
-### Common Mapping Type IDs
+### Common mapping type IDs
 
 ```javascript
 // Use these constants at the top of your scripts
@@ -468,7 +473,7 @@ const UpdateEntityMappingId = "01721b1a-a85d-4320-a5cd-8bd39247196a";
 const QueryEntityMappingId = "25f25af9-c38b-4053-9474-b0fabe9d7ea7";
 ```
 
-### Key Methods
+### Key methods
 
 ```javascript
 // Finding elements
@@ -480,10 +485,22 @@ element.getAssociations("Create Entity Action") // Get associations by type
 createAssociation(type, sourceId, targetId)   // Step 1: Create association
 action.createAdvancedMapping(srcId, tgtId)    // Step 2: Create mapping
 mapping.addMappedEnd(type, sourcePath, targetPath) // Step 3: Add mapped ends
+mapping.mapEnd(sourcePath, targetPath, type?)  // Add a mapped end, paths by name or ID
+mapping.mapExpression(targetPath, expression)  // Set a value with no source
+
+// Querying mappings
+action.getAdvancedMappings()                  // Get all mappings
+action.getAdvancedMapping(typeId)             // Get specific mapping type
+mapping.getMappedEnds()                       // Get all mapped ends
+mapping.getAvailableMappingTypes()            // The mapping types you can pass to mapEnd
+
+// Removing mappings
+mapping.removeMappedEnd(targetPath)           // Remove one mapped end
+mapping.delete()                              // Remove the whole mapping
 ```
 
-## Next Steps
+## Related
 
-- **[Designer Scripting Guide](xref:module-building.designers.designer-scripting)** - Learn the full Designer Scripting API.
-- **[Advanced Mapping Tutorial](xref:module-building.tutorial-advanced-mapping)** - Configure mapping-enabled designers in the Module Builder.
-- **[API Documentation](https://github.com/IntentArchitect/Intent.Modules/tree/development/DesignerMacros/typings)** - Review Full API Documentation in the Designer Scripting reference for detailed method signatures.
+- [](xref:module-building.designers.designer-scripting) - the rest of the designer scripting API.
+- [](xref:module-building.tutorial-advanced-mapping) - set up a designer that supports advanced mappings, in the Module Builder.
+- [Designer scripting type definitions](https://github.com/IntentArchitect/Intent.Modules/tree/development/DesignerMacros/typings) - every function's signature.

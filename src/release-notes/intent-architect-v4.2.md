@@ -149,7 +149,7 @@ As part of our strategy to continuously enhance the designers into highly effici
 ![Example Syntax Highlighting](images/4.2/intent-architect-syntax-highlighting.png)
 _Example syntax highlighting in dark mode._
 
-For those users who are interested in the configurability of the syntax highlighting as part of Module Building, the `Display Text Function` of [Element Settings](xref:module-building.designers.designer-modelling#the-element-settings-element) now also allows the return of an object array with the display parts and their configuration. It's also worth noting that there is a default mode which will highlight type-references in cases where the `Display Text Function` has not been set.
+For those users who are interested in the configurability of the syntax highlighting as part of Module Building, the `Display Text Function` of [Element Settings](xref:module-building.designers.designer-modelling#element-settings) now also allows the return of an object array with the display parts and their configuration. It's also worth noting that there is a default mode which will highlight type-references in cases where the `Display Text Function` has not been set.
 
 ```javascript
 const result = [

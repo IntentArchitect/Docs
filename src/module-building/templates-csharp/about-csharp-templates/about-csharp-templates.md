@@ -1,232 +1,170 @@
 ---
 uid: module-building.templates-csharp.about-csharp-templates
-description: "Overview of C# template types (Single File, File Per Model, Custom), generated file structure, and conveniences for namespaces, NuGet, and using directives."
-remark: We could move the first NOTE on what a Template is to the parent page once the Parent page is done being setup.
+description: "What a C# template is: the three registration types (Single File, File Per Model, Custom), the files the Module Builder generates for each template, where output goes, and what the template takes care of for you: namespaces, using directives, NuGet packages, DI registrations and code management."
 ---
-# About C# Templates
+# C# templates
 
-Intent Architect has first class support for generation and code management of C# files. Out of the box it has [many features](#convenience-and-utility-features-for-c-file-generation) to enable painless authoring of C# templates, for example managing things like namespaces, class names, using clauses, automatic resolution of type names, etc.
+A **C# template** generates `.cs` files. It reads the design, such as a command, an entity or a Scheduled Job, and builds a C# file from it. When the design changes, the Software Factory runs the template again and updates the file. It leaves alone the code developers wrote by hand.
 
-> [!NOTE]
-> At a fundamental level all Templates in Intent Architect simply just produce text. If you look at the code-behind file for a `.tt` file, you will see that it's using a `StringBuilder` on which `.ToString()` is ultimately called.
-
-The easiest way to create a C# Template is by using the [Module Builder](xref:module-building.about-the-module-builder) and ensuring you have the `Intent.ModuleBuilder.CSharp` Module installed. If you selected the `Module Builder - C#` component during the `Create new Module` wizard it will already have been installed, otherwise it can be added at any time through the [Modules](xref:application-development.applications-and-solutions.about-modules) screen for your [Application](xref:application-development.applications-and-solutions.about-applications).
-
-When the Module is installed, inside the Module Builder [Designer](xref:application-development.modelling.about-designers) you will then have the option to create a `New C# Template`.
-
-![New C# template option](images/new-csharp-template-option.png)
-
-## C# Template type overviews
-
-The Module Builder has three available options for C# Template types, they are briefly described in the following table and more detail on each is covered later in this article.
-
-| Type                              | Brief description                                  |
-| --------------------------------- | -------------------------------------------------- |
-| [Single File](#single-file)       | Single file is generated for the application.      |
-| [File Per Model](#file-per-model) | A file is generated per model in your application. |
-| [Custom](#custom)                 | For advanced use cases.                            |
-
-### Template Methods
-
-Intent Architect supports several templating technologies, the default (and recommended) approach is our `C# File Builder` method.
-
-![Template Method Options](images/template-methods.png)
-
-> [!TIP]
-> For comprehensive coverage of the C# File Builder System, including advanced patterns, best practices, and integration techniques, see the [C# File Builder System Guide](xref:module-building.templates-csharp.csharp-file-builder-system).
-
-## Files generated during the Software Factory Execution of the Module Builder
-
-Regardless of the type selected, during the [Software Factory Execution](xref:application-development.software-factory.about-software-factory-execution) the Module Builder will always generate the following 2 files for each C# Template created in the Module Builder designer.
-
-### 1. Template partial file
-
-| Generated file name        |
-| -------------------------- |
-| `<Name>TemplatePartial.cs` |
-
-This file is the logic to render your c# file(s). On initial generation it contains the class constructor and the `DefineFileConfig` method. In this class you can control the output of the template or adjust its config.
-
-In the case of the `C# File Builder` the template, you would use the `CSharpFile` builder class to construct you output, using the various Apis it provides for constructing a C# file.
-
-Some Template Methods produce a 3rd file, which is the `View` aspect of the template, for example T4, would produce a `<Name>Template.tt` file.
-
-### 2. Template registration file
-
-| Generated file name             |
-| ------------------------------- |
-| `<Name>TemplateRegistration.cs` |
-
-Registration classes act as Factories for the Template types that are _registered_ using them. They will create one or more _instances_ of a given Template during the Software Factory Execution.
+Your agent adds a template whenever a module needs to generate a file. To build one, follow [](xref:how-to.generate-a-standard-pattern).
 
 > [!NOTE]
-> A key concept to understand about Intent Architect is that the Software Factory Execution will output a single file per registered template _instance_. A template may have none, a single or multiple _instances_ of it registered during Software Factory Execution. For example the [Single File](#single-file) C# Template Type will register a single instance of its template, while the [File Per Model](#file-per-model) C# Template Type will register an instance of its template for each occurrence of a model type in a Designer.
+> **Templates are not limited to C# output.** While a module itself is written in C#, templates can emit TypeScript, Java, Kotlin, Dart, HTML, SQL, Razor, JSON, YAML, Markdown, any custom text or binary format, or static files. See [](xref:module-building.templates-general.file-templates).
 
-## Details of the C# Template types
+## Add one
 
-### Single File
+In the **Module Builder**, right-click the package or a folder and select **New C# Template**. This option comes from the `Intent.ModuleBuilder.CSharp` module, which a new C# module already has installed.
 
-There are two common use cases for a Single File C# Template:
+![The context menu of a module package in the Module Builder, with New C# Template highlighted](images/new-csharp-template-option.png)
 
-#### 1. Generation of files that act as an aggregation of models from a certain Designer
+Choose how the template runs with its **Type**. For the per-model types, choose the **Designer** and the **Model Type** of the elements it runs for:
 
-For example, a Dependency Injection configuration class that registers up all the Services defined in the Services Designer.
+![The ScheduledJob template selected, with Type File Per Model, Templating Method C# File Builder, Designer Services and Model Type Scheduled Job](images/template-settings.png)
 
-The generated [Template registration file](#2-template-registration-file) derives from `SingleFileListModelTemplateRegistration<TModel>` and the code will register a single instance of the template. The registration class derives from `SingleFileListModelTemplateRegistration<TModel>` which allows the amount of code to be kept simple and to a minimum.
+## Template types
 
-The generated [Template partial file](#1-template-partial-file)'s class will have a List of `TModel` as the generic type used to define the `model`.
+The type decides how many files the template produces.
 
-For both the template registration and partial files, the generated value for `TModel` is determined by the selected `Model Type` in the `Template Settings`:
+| Type               | Produces                                                                                                        | Example                                                                  |
+|--------------------|-----------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| **File Per Model** | One file for each element of the **Model Type**.                                                                | A handler for every command; a hosted service for every Scheduled Job.   |
+| **Single File**    | One file for the application. With a **Model Type**, the template gets every element of that type, as a list.  | `Program.cs`; a class that registers every service.                      |
+| **Custom**         | Whatever you register.                                                                                          | Rarely needed, such as one file per element that matches a special rule. |
 
-![Template settings](images/template-settings.png)
+## Template methods
 
-The `model` for this type of C# Template is essential as each registered template instance will have a separate output file generated with its name and content dependent upon details on the incoming `model`.
+The **Templating Method** decides how the template writes its file. Use the **C# File Builder**, the default. It builds the file as a structure of classes, methods and statements. Other templates and [factory extensions](xref:module-building.factory-extensions) can change that structure before the file is written.
 
-#### 2. Generation of infrastructural files
+![The Templating Method list: C# File Builder, Custom, String Interpolation and T4 Template](images/template-methods.png)
 
-For example, `Startup.cs` in an ASP.NET Core project.
+The other methods, such as T4, write the file as text. They still work, but nothing else can change their output.
 
-The generated [Template registration file](#2-template-registration-file) derives from `SingleFileTemplateRegistration` and the code will register a single instance of the template. The registration class derives from `SingleFileTemplateRegistration` which allows the amount of code to be kept simple and to a minimum.
+## The generated files
 
-The generated [Template partial file](#1-template-partial-file)'s class uses `object` for its generic type parameter with the assumption that there is no `model` to be used.
+When you run the Software Factory on the module, it generates two files for each template.
 
-### File Per Model
+### The template
 
-This C# Template type is for when you want a separate `.cs` file for each instance of a model in a Designer of a type, EG: domain entities, WebApi endpoint, DTO, etc.
-
-The generated [Template registration file](#2-template-registration-file) derives from `FilePerModelTemplateRegistration<TModel>` and the code will register an instance of the template per model.
-
-The generated [Template partial file](#1-template-partial-file)'s class uses `TModel` for its generic type parameter.
-
-For both the template registration and partial files, the generated value for `TModel` is determined by the selected `Model Type` in the `Template Settings`:
-
-![Template settings](images/template-settings.png)
-
-The `model` for this type of C# Template is essential as each registered template instance will have a separate output file generated with its name and content dependent upon details on the incoming `model`.
-
-### Custom
-
-This C# Template type is used far less than the other types and is when the other types' template instance registration doesn't doesn't quite work for a particular use case.
-
-The Custom type allows the Developer to take control of the _registration_ process by invoking `RegisterTemplate()` (off of the `ITemplateInstanceRegistry registry` parameter) and creating _instances_ of the Template in question (which does not impose a Model type restriction like the other types). This Registration class derives from `ITemplateRegistration`.
-
-## Template Configuration
-
-The Template configuration is specified in the [Template partial file](#1-template-partial-file), inside the `DefineFileConfig` method. In this method, the configuration of each instance can be set as literal values or determined by functions and string interpolation. The required values set in the configuration determine the Template's `ClassName` and `Namespace` properties.
-
-![DefineFileConfig method example](images/csharp-template-config-method.png)
-
-### The `ClassName` Property
-
-When working with C# templates, it is recommended that you use `<#= ClassName #>` for a class's name in the `.tt` file:
+`<Name>TemplatePartial.cs` builds the file. The Software Factory creates its constructor once, and then leaves the body to you. With the File Builder, the constructor creates a `CSharpFile` and builds the class on it:
 
 ```csharp
-public class <#= ClassName #>
+public partial class ScheduledJobTemplate : CSharpTemplateBase<ScheduledJobModel>, ICSharpFileBuilderTemplate
 {
-    ...
-}
-```
+    public const string TemplateId = "Acme.Modules.ScheduledJob";
 
-Intent Architect will then ensure it handles all the rules and edge cases for the naming of your class, including:
-
-- Applying PascalCase naming convention.
-- Removing invalid characters, like spaces or punctuation.
-
-### The `Namespace` Property
-
-When working with C# templates, it is recommended that you use `<#= Namespace #>` to declare the file's namespace in the `.tt` file:
-
-```csharp
-namespace <#= Namespace #>
-{
-    ...
-}
-```
-
-The default Template configuration that uses `this.GetNamespace()` will automatically determine the `Namespace` of the class based on where the file output is created. See below for how to configure the Output Location.
-
-### Configure the Output Location
-
-Ultimately, the output location of a Template instance is determined by two factors:
-
-#### 1. The `Template Output` location
-
-That is to say, under which folder or project the Template's `Template Output` is placed within the application. With C# Templates this is typically determined using the `Visual Studio` Designer. In the example below we can see that the `Template Output` for `Intent.AspNetCore.Startup` will be placed in the `MyApplication.Api` project:
-
-![Template Output in Visual Studio](images/visual-studio-template-output.png)
-
-> [!TIP]
-> We can easily change where a Template's output will be created by dragging the `Template Output` element into a different folder or project.
-
-#### 2. The Template's `Default Location` configuration
-
-The `Default Location` is set relative to the `Template Output`'s location as described above. So for example use the `Default Location` of `Controllers` to place the Template inside the `Controllers` folder located in the `MyApplication.Api` project.
-
-> [!TIP]
-> The `Default Location`'s default of `this.GetFolderPath()` will respect any folders in the Designer that the `Model` element instance was created within.
-
-## Convenience and utility features for C# file generation
-
-Through extensive experience of building templates for generating C# files, we have added many features which we consider essential to making the C# template authoring process a painless experience.
-
-### Code Management
-
-A core feature of Intent Architect is [Code Management](xref:application-development.code-management.about-code-management) where parts of a file are managed fully by Intent Architect while other parts in the same file are hand crafted and Intent Architect will leave those particular parts alone.
-
-For C# files, you can use [C# attributes](https://docs.microsoft.com/dotnet/csharp/programming-guide/concepts/attributes/) anywhere in the file to opt-out a particular element of code within a file from being overwritten during Software Factory Execution.
-
-For example you could place `[IntentManaged(Mode.Ignore)]` on a particular method and when Intent Architect sees this during Software Factory execution it will make sure to never change anything for it.
-
-### Types in other Templates (dependencies)
-
-Intent Architect will automatically add required [using directives](https://docs.microsoft.com/dotnet/csharp/language-reference/keywords/using-directive) to generated C# files based on specified template dependencies when you use [`GetTypeName(...)`](xref:module-building.templates-general.resolving-type-names) (this can involve primitive types too like `string`).
-
-During Software Factory Execution, Intent Architect will [determine the namespaces](#the-namespace-property) of those other Template instances and add them as using statements.
-
-### NuGet package dependencies
-
-Intent Architect will automatically install NuGet packages for projects based on specified NuGet package requirements in Templates.
-
-To specify a NuGet package dependency, use the `AddNugetDependency(...)` method in the constructor of the template in the [Template File](#1-template-partial-file):
-
-```csharp
-partial class EntityBaseTemplate : CSharpTemplateBase<object>
-{
-    public EntityBaseTemplate(IOutputTarget outputTarget, object model = null)
-        : base(TemplateId, outputTarget, model)
+    [IntentManaged(Mode.Fully, Body = Mode.Ignore)]
+    public ScheduledJobTemplate(IOutputTarget outputTarget, ScheduledJobModel model) : base(TemplateId, outputTarget, model)
     {
-        AddNugetDependency(NuGetPackages.MediatR);
+        AddNugetDependency(NugetPackages.MicrosoftExtensionsHostingAbstractions(OutputTarget));
+
+        CSharpFile = new CSharpFile(this.GetNamespace(), this.GetFolderPath())
+            .AddClass($"{Model.Name}", @class =>
+            {
+                @class.WithBaseType(UseType("Microsoft.Extensions.Hosting.BackgroundService"));
+                // Constructors, methods, statements...
+            });
+    }
+
+    [IntentManaged(Mode.Fully)]
+    public CSharpFile CSharpFile { get; }
+
+    [IntentManaged(Mode.Fully)]
+    protected override CSharpFileConfig DefineFileConfig()
+    {
+        return CSharpFile.GetConfig();
+    }
+
+    [IntentManaged(Mode.Fully)]
+    public override string TransformText()
+    {
+        return CSharpFile.ToString();
     }
 }
 ```
 
-And then at the root location of the Module's `.csproj`, create a class as follows:
+`Model` is the element the file is for. Use it, and the stereotypes applied to it, to decide what to build. See [](xref:module-building.templates-csharp.csharp-file-builder-system) for everything the File Builder can build.
+
+### The registration
+
+`<Name>TemplateRegistration.cs` decides how many files there are, by creating one instance of the template for each file. A File Per Model registration finds the elements of its **Model Type**:
 
 ```csharp
-public class NuGetPackages
+public class ScheduledJobTemplateRegistration : FilePerModelTemplateRegistration<ScheduledJobModel>
 {
-    public static INugetPackageInfo MediatR = new NugetPackageInfo("MediatR", "9.0.0");
-}
-```
-
-> [!TIP]
-> While it's not necessary to create a separate static class like the `NuGetPackages` class above, it's highly recommended as a Module will often have multiple Templates using the same NuGet package. This will centralize the version management aspect of nuget packages and enable one to find all usages easily.
-> [!NOTE]
-> Using managed nuget dependencies, one can more easily install and upgrade the package version globally. Intent Architect will not automatically downgrade any managed nuget dependencies.
-
-### GAC Assembly dependencies
-
-Intent Architect will automatically add [GAC](https://docs.microsoft.com/dotnet/framework/app-domains/gac) Assembly references to `.csproj` files based on specified requirements in Templates.
-
-To specify a GAC Assembly reference requirement, use the `AddAssemblyReference(...)` method in the constructor of the template in the [Template File](#1-template-partial-file):
-
-```csharp
-partial class EntityBaseTemplate : CSharpTemplateBase<object>
-{
-    public EntityBaseTemplate(IOutputTarget outputTarget, object model = null)
-        : base(TemplateId, outputTarget, model)
+    // ...
+    [IntentManaged(Mode.Merge, Body = Mode.Ignore, Signature = Mode.Fully)]
+    public override IEnumerable<ScheduledJobModel> GetModels(IApplication application)
     {
-        AddAssemblyReference(new GacAssemblyReference("System.Runtime.Serialization"));
+        return _metadataManager.Services(application).GetScheduledJobModels();
     }
 }
 ```
+
+To generate files for only some elements, such as those with a stereotype applied, filter them in `GetModels`.
+
+## Where the file goes
+
+Two things decide where a file is written:
+
+1. **The template's output.** In an application, each template has a **Template Output** in the **Visual Studio** designer, under the project its files go into. When a module is installed, its outputs are placed for you. Developers can drag them to another project or folder.
+2. **The template's folder.** `this.GetFolderPath()` mirrors the folders the element sits in, in its designer. To put the files in a fixed folder instead, pass a relative path, such as `"Jobs"`.
+
+The namespace follows the folder: `this.GetNamespace()` works it out from the project and folder the file is written to.
+
+## What the template takes care of
+
+### Types and using directives
+
+Refer to types through the template, never as plain text. The template then adds the `using` directives the file needs:
+
+- `UseType("Microsoft.Extensions.Hosting.BackgroundService")` for a type by its full name.
+- `GetTypeName(...)` for a type another template generates, such as the class for an entity, and for the types of attributes and parameters in the design. See [](xref:module-building.templates-general.resolving-type-names).
+
+### NuGet packages
+
+Add a package to the project the template generates into with `AddNugetDependency`, in the template's constructor:
+
+```csharp
+AddNugetDependency(NugetPackages.MicrosoftExtensionsHostingAbstractions(OutputTarget));
+```
+
+Model the packages in the Module Builder. The Software Factory generates a `NugetPackages` class with a method per package, which picks the version that suits the project's target framework. Applications that install your module get the package added for them, and a newer version they already have is never downgraded.
+
+### Registering with dependency injection
+
+Don't write `services.Add...` lines yourself. Publish a `ContainerRegistrationRequest` from `AfterTemplateRegistration`, and whichever module owns the application's DI setup adds the registration:
+
+```csharp
+public override void AfterTemplateRegistration()
+{
+    base.AfterTemplateRegistration();
+    ExecutionContext.EventDispatcher.Publish(
+        ContainerRegistrationRequest
+            .ToRegister(this)
+            .ForInterface("Microsoft.Extensions.Hosting.IHostedService")
+            .ForConcern("Infrastructure")
+            .WithSingletonLifeTime()
+            .HasDependency(this));
+}
+```
+
+### Code developers own
+
+The Software Factory overwrites what a template generates, except where [code management](xref:application-development.code-management.about-code-management) says otherwise. To generate a method once and leave its body to developers, add `CSharpIntentManagedAttribute.IgnoreBody()` to it:
+
+```csharp
+@class.AddMethod(UseType("System.Threading.Tasks.Task"), "RunAsync", method =>
+{
+    method.Private().Async();
+    method.AddAttribute(CSharpIntentManagedAttribute.IgnoreBody());
+    method.AddStatement("throw new NotImplementedException();");
+});
+```
+
+Developers can also add `[IntentManaged(Mode.Ignore)]` to anything in a generated file, and the Software Factory leaves it alone.
+
+## Related
+
+- [](xref:module-building.templates-csharp.csharp-file-builder-system) - build classes, methods and statements, and change other templates' files.
+- [](xref:module-building.templates-general.resolving-type-names) - refer to types from other templates.
+- [](xref:how-to.generate-a-standard-pattern) - build templates with your agent.

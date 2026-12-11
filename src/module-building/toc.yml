@@ -2,60 +2,54 @@ items:
 - name: Overview
   topicUid: module-building.overview
 
-- name: 'Tutorial: Create a Template'
-  topicUid: module-building.tutorial-create-a-template.create-a-template-introduction
-  href: tutorial-create-a-template/toc.yml
+- name: How module building works
+  href: how-module-building-works/how-module-building-works.md
 
-- name: 'Tutorial: Advanced Mapping'
-  topicUid: module-building.tutorial-advanced-mapping
+- name: Get started
+  href: get-started/toc.yml
 
-- name: APIs
-  href: apis/toc.yml
-
-- name: Application Settings
-  href: application-settings/application-settings.md
-
-- name: 'About the Module Builder'
-  href: about-the-module-builder/about-the-module-builder.md
-
-- name: Module Manifest
-  href: module-manifest/module-manifest.md
-
-- name: Module Installation
-  href: module-installation/module-installation.md
-
-- name: Designers
-  href: designers/toc.yml
-
-- name: Designer Extensions
-  href: designer-extensions/toc.yml
-
-- name: Decorators
-  href: decorators/toc.yml
-
-- name: Templates (General)
-  href: templates-general/toc.yml
-
-- name: Templates (C#)
-  href: templates-csharp/toc.yml
-
-- name: Templates (Java)
-  href: templates-java/toc.yml
-
-- name: Stereotypes
-  href: stereotypes/toc.yml
-
-- name: Software Factory Events
-  href: software-factory-events/software-factory-events.md
-
-- name: Software Factory Extensions
-  href: software-factory-extensions/software-factory-extensions.md
-
-- name: Debugging Modules
-  href: debugging-modules/debugging-modules.md
-
-- name: Document Modules with Help Topics
-  href: document-modules-with-help-topics/document-modules-with-help-topics.md
-
-- name: Module Distribution
+- name: Share and install modules
   href: module-distribution/module-distribution.md
+
+- name: Reference
+  items:
+  - name: C# File Builder
+    href: templates-csharp/csharp-file-builder-system/csharp-file-builder-system.md
+  - name: C# templates
+    href: templates-csharp/about-csharp-templates/about-csharp-templates.md
+  - name: Designer extensions
+    href: designer-extensions/about-designer-extensions/about-designer-extensions.md
+  - name: Designer modelling
+    href: designers/designer-modelling/designer-modelling.md
+  - name: Designer scripting
+    href: designers/designer-scripting/designer-scripting.md
+  - name: 'Designer scripting: advanced mappings'
+    href: designers/designer-scripting-advanced-mappings/designer-scripting-advanced-mappings.md
+  - name: Factory extensions
+    href: factory-extensions/factory-extensions.md
+  - name: File and non-C# templates
+    href: templates-general/file-templates/file-templates.md
+  - name: Keep your modules compatible with Intent Architect
+    href: apis/backwards-compatibility/backwards-compatibility.md
+  - name: Migrations
+    href: migrations/migrations.md
+  - name: Module manifest
+    href: module-manifest/module-manifest.md
+  - name: Module settings
+    href: module-settings/module-settings.md
+  - name: Resolving type names
+    href: templates-general/resolving-type-names/resolving-type-names.md
+  - name: Stereotype definitions
+    href: stereotypes/about-stereotype-definitions/about-stereotype-definitions.md
+
+- name: Troubleshooting
+  items:
+  - name: Debugging modules
+    href: debugging-modules/debugging-modules.md
+
+- name: Advanced and legacy
+  items:
+  - name: T4 templates
+    href: templates-general/about-t4-templates/about-t4-templates.md
+  - name: 'Tutorial: Advanced mapping'
+    topicUid: module-building.tutorial-advanced-mapping

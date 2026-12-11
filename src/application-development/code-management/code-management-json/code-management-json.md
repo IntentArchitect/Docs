@@ -36,7 +36,7 @@ Instructing the merger on how to treat particular nodes is done using code manag
 
 ## Default code management behaviour
 
-By default, templates are in `Merge` mode. This default can be changed in the [settings](xref:module-building.application-settings) for your application:
+By default, templates are in `Merge` mode. This default can be changed in the settings for your application:
 
 ![JSON Merger Settings](images/json-merger-settings.png)
 

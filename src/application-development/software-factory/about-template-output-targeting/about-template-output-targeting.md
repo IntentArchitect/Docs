@@ -25,8 +25,4 @@ The Codebase Structure designer will show unassigned Template Outputs in red:
 
 Running the Software Factory while these templates are unassigned will result in errors during execution about there being unassigned templates.
 
-Module authors can control where their "Template Output"s should be placed by default during module installation so that things work automatically, this is covered in this [article](xref:module-building.templates-general.configuring-a-templates-default-output-location).
-
-## See also
-
-- [](xref:module-building.templates-general.configuring-a-templates-default-output-location)
+Module authors can set where their templates' output goes by default, so it lands in the right place when the module is installed.

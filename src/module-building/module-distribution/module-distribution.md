@@ -1,14 +1,106 @@
 ---
 uid: module-building.module-distribution
-description: "How to distribute Intent Architect modules and application templates: publish them privately to the Intent Architect Module Server, use a self-hosted Module Server or a file-system repository, with versioning practices and the .imod artifact."
+description: "How to share a module with your team: publish a new version to a shared folder or Module Server, install it into applications, and build on another module's stereotypes in your own."
 ---
-# Distributing your Modules to others
+# Share and install modules
 
-Modules built using Intent Architect can be distributed to other team members by [publishing them privately to the Intent Architect Module Server](#distributing-modules-using-the-intent-architect-module-server), using a [self-hosted Module Server](#distributing-modules-using-a-self-hosted-module-server) instance or a [file system based repository location](#distributing-modules-using-file-system-based-repositories).
+Your team installs your module from a **module repository**: a shared folder, a [self-hosted Module Server](xref:tools.module-server), or the [Intent Architect Module Server](#publish-to-the-intent-architect-module-server). Your agent can publish a new version, add the repository and install from it.
 
-## Distributing modules using the Intent Architect Module Server
+## Publish a new version
 
-Intent Architect can host your organization's custom modules (`.imod`) and application templates (`.iat`) on its own Module Server, so you don't have to run a [self-hosted Module Server](#distributing-modules-using-a-self-hosted-module-server) or share a [file system location](#distributing-modules-using-file-system-based-repositories).
+### Ask your agent
+
+Say where to publish, and where to add the repository:
+
+```text
+My team should install Acme.Modules from a shared folder, D:\DocSource\AcmeModules\Feed. Publish a new version of Acme.Modules there: give it the next version, build it, and copy the .imod into the folder. Then add the folder as a module repository for the Acme solution only, not my user settings, and update Acme.Api to the new version from it.
+```
+
+![The AI Assistant with the request to publish Acme.Modules to a shared folder typed in](images/ask-agent-to-publish-module.png)
+_Updating an application from the folder proves the module can be installed from it._
+
+The agent:
+
+- raises the version from `1.7.0` to `1.8.0`,
+- builds the module and copies `Acme.Modules.1.8.0.imod` into the folder,
+- adds the folder as the **Acme Shared Feed** repository, and
+- updates `Acme.Api` from it.
+
+![The Modules page of Acme.Api with the Acme Shared Feed repository selected, and Acme.Modules 1.8.0 installed](images/install-from-shared-folder.png)
+_The **Repository** list includes the new repository._
+
+### Check the result
+
+- **The version is new.** Intent Architect caches each version, and applications record the version they installed. Once anyone has a version, never change it: publish every change as a new one.
+- **The repository is saved next to the solution**, in `intent.repositories.config`. Commit it, and everyone who opens the solution gets the repository:
+
+```xml
+<entry>
+  <name>Acme Shared Feed</name>
+  <address>D:\DocSource\AcmeModules\Feed</address>
+  <isBuiltIn>false</isBuiltIn>
+  <order>1</order>
+  <excludeFromAll>false</excludeFromAll>
+</entry>
+```
+
+### Do it by hand
+
+1. In the **Module Builder** designer, set the version on the root element, and run the Software Factory. Use [Semantic Versioning](https://semver.org/).
+2. Build the module project. The build output shows where it wrote the `.imod` file, such as `Successfully created module '...\Acme.Modules.1.8.0.imod'`.
+3. Copy the `.imod` file to where your team installs from. See [Choose where to publish](#choose-where-to-publish).
+4. Add that location as a module repository, for the solution or in your user settings. See [](xref:application-development.applications-and-solutions.how-to-manage-repositories).
+
+## Choose where to publish
+
+| Where | Use it when |
+|-------|-------------|
+| **A network share**, such as `\\server\intent-modules` | Everyone is on the same network or a VPN. |
+| **A synced cloud folder**, such as OneDrive, SharePoint or Dropbox | Your team is spread out. Developers get an offline copy, and the provider keeps backups. |
+| **A [self-hosted Module Server](xref:tools.module-server)** | Your modules must stay on your own infrastructure. Upload with the [](xref:tools.module-server-client-cli). |
+| **The [Intent Architect Module Server](#publish-to-the-intent-architect-module-server)** | You don't want to run anything. Your modules are private to your organization, and developers don't add a repository. |
+
+## Use another module in yours
+
+Your module can use what another module defines, such as its stereotypes. Install that module into your Module Builder application **metadata only**: you get its stereotypes and element types, without its templates or designers. Your module then depends on it.
+
+### Ask your agent
+
+```text
+I want Acme.Modules' templates to read the stereotypes from the Intent.Metadata.RDBMS module, such as Table and Text Constraints. Install that module into Acme.Modules, metadata only, so it doesn't add its templates or designers. Then show me what changed in the imodspec, the csproj and modules.config.
+```
+
+![The AI Assistant with the request to install Intent.Metadata.RDBMS metadata only typed in](images/ask-agent-to-install-module.png)
+
+The agent installs `Intent.Metadata.RDBMS` with only **Install Designer Metadata** selected:
+
+![The Modules page of Acme.Modules with Intent.Metadata.RDBMS selected, and only Install Designer Metadata checked under Installation Settings](images/installation-settings-metadata-only.png)
+_The **Installation Settings** decide which parts of the module are installed._
+
+### Check the result
+
+- `modules.config` lists the module with `includeAssets="designerMetadata"`.
+- After the Software Factory runs on your module, its `.imodspec` has the dependency, so applications that install your module get it too:
+
+  ```xml
+  <dependency id="Intent.Metadata.RDBMS" version="3.7.19" />
+  ```
+
+- In the **Module Builder** designer, **References** includes `Intent.Metadata.RDBMS`.
+
+### Do it by hand
+
+1. In the **Solution Explorer**, right-click your Module Builder application and select **Manage Modules**.
+2. On the **Browse** tab, select the module.
+3. Under **Installation Settings**, check only **Install Designer Metadata**, then select **Install**.
+4. Run the Software Factory on your module.
+
+> [!TIP]
+> When you install or update a dependency, the Software Factory can raise its version in your `.imodspec`. The **Dependency version overwrite behavior** setting, under **Module Builder Settings**, decides when: **Always**, **If newer** (the default) or **Never**.
+
+## Publish to the Intent Architect Module Server
+
+Intent Architect can host your organization's modules (`.imod`) and application templates (`.iat`) on its own Module Server. You don't run a server or share a folder, and developers don't add a repository.
 
 Artifacts you publish with your organization's id are **private**: they belong to your organization, and only Intent Architect users signed in with an account in your organization can see, search for or install them. Everyone else using the Intent Architect Module Server never sees them.
 
@@ -42,15 +134,13 @@ An artifact uploaded **with** an organization id is private to that organization
 - all public artifacts, **and**
 - all private artifacts owned by the organization their account belongs to.
 
-They never see another organization's private artifacts, whether in search results, version lists, artifact details, documentation topics or downloads.
+They never see another organization's private artifacts, whether in search results, version lists, artifact details or downloads.
 
 Visibility comes from the organization of the account the developer **signed in to Intent Architect with**. Nothing else needs to be configured on developer machines: there's no extra repository to add and no token to distribute.
 
-Documentation topics bundled inside a private module are private to the same organization.
-
 ### Publishing a private module
 
-1. **Build your module.** Build the module project to produce the `.imod` file. The build output shows where it was written, for example `Successfully created module 'C:\Dev\MyModule\Intent.Modules\MyModule.1.0.0.imod'`. See [Copying your `.imod` file](#copying-your-imod-file) for more about the build output.
+1. **Build your module.** Build the module project to produce the `.imod` file. The build output shows where it was written, for example `Successfully created module 'C:\Dev\MyModule\Intent.Modules\MyModule.1.0.0.imod'`.
 
 1. **Set the module version.** Each identifier and version is published once, so make sure the version in your `.imodspec` hasn't been published before.
 
@@ -204,7 +294,7 @@ No. Private modules are served from the same Intent Architect Module Server as t
 
 #### Can other organizations see that our module exists?
 
-No. Another organization's members don't see your private artifacts in search results, version lists, artifact details, documentation topics or downloads.
+No. Another organization's members don't see your private artifacts in search results, version lists, artifact details or downloads.
 
 #### Does unlisting a version break projects that use it?
 
@@ -212,83 +302,9 @@ No. Unlisting only hides the version from search. Projects that depend on that e
 
 #### Should we use this or a self-hosted Module Server?
 
-Use the Intent Architect Module Server if you want to share modules with your organization without running any infrastructure. Use a [self-hosted Module Server](xref:tools.module-server) or a [file system repository](#distributing-modules-using-file-system-based-repositories) if your modules must stay on your own network.
+Use the Intent Architect Module Server if you want to share modules with your organization without running any infrastructure. Use a [self-hosted Module Server](xref:tools.module-server) or a [file system repository](#choose-where-to-publish) if your modules must stay on your own network.
 
-## Distributing modules using a self-hosted Module Server
+## Next steps
 
-Custom modules can be uploaded to a self-hosted Module Server which makes them accessible at an https URL.
-
-For more information on setting up the Module Server, refer to [this](xref:tools.module-server) article. For more information on uploading modules to your self-hosted Module Server, refer to [this](xref:tools.module-server-client-cli) article.
-
-Once the self-hosted Module Server has been set up, [configure Intent Architect to use its address as repository](#configure-intent-architect-to-use-your-repository-location)
-
-## Distributing modules using file system based repositories
-
-At a high level:
-
-* Decide on a common file system accessible location which everyone within your team has read access to.
-* Each Intent Architect user in your team adds this common location to their repositories under their user settings.
-* Modules already used by others should be treated as immutable, so if you've made changes within your module, then be sure to increment its version.
-* Build the module to get the `.imod` artifact.
-* Copy the `.imod` to the common file system accessible location.
-
-### Decide on a location for the file system based repository
-
-#### Network based file sharing option
-
-If all members are connected via a local network (or via VPN for remote working), one can make use of network file sharing hosting solutions. For example, most operating systems can access a Windows hosted network file location that resembles `\\server\intent-modules`.
-
-This is a simple way to distribute modules so long as everyone has at least readonly access (except for the publisher who needs write access) to that server location.
-
-#### Cloud based file sharing option
-
-If your team is geographically distributed (but this option can still be leveraged for members on a local network too), then we recommend internet based file sharing with automatic synchronization to users machines, for example, Google Drive, Dropbox, OneDrive (SharePoint with OneDrive), etc.
-
-One of the benefits of this approach is that you have an offline cache available during network disruptions and your cloud storage provider also makes backups on your behalf.
-
-##### Example: Using Sharepoint and OneDrive
-
-For example, if your organisation has SharePoint and OneDrive, you could use the following process to sync `.imod` files to developers computers:
-
-* If you don't already have a document library for this purpose, [create one in SharePoint](https://support.microsoft.com/office/create-a-document-library-in-sharepoint-306728fe-0325-4b28-b60d-f902e1d75939).
-* If desired, [create a folder](https://support.microsoft.com/office/create-a-document-library-in-sharepoint-306728fe-0325-4b28-b60d-f902e1d75939) within the document library for the `.imod` files.
-* [Set up syncing](https://support.microsoft.com/office/sync-sharepoint-and-teams-files-with-your-computer-6de9ede8-5b6e-4503-80b2-6190f3354a88) of the SharePoint folder to your computer's file system.
-* Make note of the location of the folder on your computer's file system to where OneDrive is syncing the folder with the `.imod` files and then [configure Intent Architect to use this location as a repository](#configure-intent-architect-to-use-your-repository-location).
-
-## Configure Intent Architect to use your repository location
-
-This [article](xref:application-development.applications-and-solutions.how-to-manage-repositories) explains how to setup your known Intent Architect module repositories which let Intent know from where it can install and update modules.
-
-> [!NOTE]
-> This isn't needed for modules published to the [Intent Architect Module Server](#distributing-modules-using-the-intent-architect-module-server). They're served from the built-in Intent Architect repository.
-
-## Module versioning concerns
-
-When distributing modules to other members of the team, always ensure that you update the version number. Unless the version number is changed, Intent Architect will assume that the contents of the module are unchanged and continue to using a cached version of it.
-
-Additionally, if you're keeping your Intent Architect application in SCM (Source Code Management), Intent Architect keeps track of installed module versions inside of `modules.config` files which are alongside the Intent Architect Application and so are also committed into SCM. This means you can safely check out an earlier version of the code base and Intent Architect will restore and run the correct version of the module such that running the Software Factory will produce the same output as it did at the time of the SCM check-in.
-
-For these reasons, a version of a module which has been distributed to anyone else _must_ be treated as immutable.
-
-Intent Architect supports [Semantic Versioning 2.0.0](https://semver.org/) and it is our recommendation that you follow Semantic Versioning practices. Without having to understand Semantic Version practices in depth, you could simply increment the major version (the first version component) each time, so `1.0.0` -> `2.0.0` -> `3.0.0`, etc. By increasing version numbers, users of Intent Architect will be notified that new version of those modules are available and can choose to install them.
-
-## Copying your `.imod` file
-
-Locate where your newly built `.imod` file is placed after it's built in your IDE (such as Visual Studio). The console output generally displays the location (where it says "Successfully created module"):
-
-Example of build output log:
-
-```text
-Build started...
-1>------ Build started: Project: MyModule, Configuration: Debug Any CPU ------
-1>MyModule -> C:\Dev\MyModule\MyModule\bin\Debug\net5.0\MyModule.dll
-1>Intent Architect Packager PackAll Task (C:\Users\User\.nuget\packages\intent.packager\3.2.0\lib\netstandard2.0\Intent.Packager.BuildTasks.dll)
-1>Packaging module for C:\Dev\MyModule\MyModule\MyModule.imodspec
-1>Added lib/MyModule.dll.
-1>Added lib/MyModule.pdb.
-1>Added MyModule.1.0.0.imodspec.
-1>Successfully created module 'C:\Dev\MyModule\Intent.Modules\MyModule.1.0.0.imod'.
-========== Build: 1 succeeded, 0 failed, 0 up-to-date, 0 skipped ==========
-```
-
-Copy the `.imod` file from the `Intent.Modules` folder to your file sharing location.
+- [](xref:application-development.applications-and-solutions.how-to-manage-repositories) - add and order module repositories.
+- [](xref:tools.module-server) - run your own Module Server.

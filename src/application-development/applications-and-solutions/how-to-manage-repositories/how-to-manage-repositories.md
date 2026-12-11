@@ -4,7 +4,7 @@ description: "How to add, configure, and order Asset Repositories in Intent Arch
 ---
 # How to manage Repositories
 
-Asset Repositories manages the repository locations that are searched when discovering Modules and Application Templates. The official Intent Architect server `https://intentarchitect.com/` is available as a repository hosting all the official (and largely Open Source) Modules for use. It can also host any [private modules your organization has published](xref:module-building.module-distribution#distributing-modules-using-the-intent-architect-module-server), which you see automatically when signed in with an account in your organization. Additional sources can be added too which can point to a physical drive, remote/network locations or the URL of a [self-hosted module server](https://docs.intentarchitect.com/tools/module-server/module-server.html).
+Asset Repositories manages the repository locations that are searched when discovering Modules and Application Templates. The official Intent Architect server `https://intentarchitect.com/` is available as a repository hosting all the official (and largely Open Source) Modules for use. It can also host any [private modules your organization has published](xref:module-building.module-distribution#publish-to-the-intent-architect-module-server), which you see automatically when signed in with an account in your organization. Additional sources can be added too which can point to a physical drive, remote/network locations or the URL of a [self-hosted module server](https://docs.intentarchitect.com/tools/module-server/module-server.html).
 
 ## Locate the Manage Repositories dialog
 
@@ -44,10 +44,32 @@ Each Repository has a hyperlink (clicking on it opens up your File explorer on t
 
 ### Repository Context
 
-Each configured Repository has a `Context` dropdown with the following options:
+Each configured Repository has a `Context` dropdown that decides where its configuration is saved and who uses it:
 
-| Name               | Description |
-|--------------------|-|
-| Global             | Intent Architect will save this Repository's configuration in your operating system's user folder and it can be used in any Intent Architect Solution for your user. |
-| Current Solution   | Intent Architect will save this Repository's configuration in an `intent.repositories.config` file in the same folder as the Solution's `.isln` file and it will only be used by the current Solution's Applications. |
-| Exclude from "All" | Results from this repository are excluded when 'All' is chosen on the Modules Management or Application Template screens, but you can still select it directly. |
+| Name                | Description |
+|---------------------|-|
+| Global              | Saved in your operating system's user folder. Used by every Intent Architect Solution you open. |
+| Current Solution    | Saved in an `intent.repositories.config` file next to the Solution's `.isln` file. Used only by the current Solution's Applications. Relative paths resolve from the Solution's folder. |
+| Current Application | Saved in an `intent.repositories.config` file in the Application's folder. Used only by that Application. Offered when you open the dialog from an Application whose folder isn't the Solution's folder. |
+| Current Worktree    | Saved in the worktree's private git folder (`.git/worktrees/<name>/intent.repositories.config` in the main clone). Used only while the Solution is opened from that [git worktree](#repositories-in-a-git-worktree). Offered only when the Solution is in a linked git worktree. |
+
+Tick **Exclude from "All"** on a Repository to leave its results out when **All** is chosen on the Modules Management or Application Template screens. You can still select it directly.
+
+### Repositories in a git worktree
+
+When you open a Solution from a linked git worktree, such as one created for a branch or for an [agent working in parallel](xref:how-to.run-agents-in-parallel), use the **Current Worktree** context for a Repository that only that worktree needs.
+
+This is most useful when an AI agent works across several repositories at once. For example, an agent changes a module in a worktree of your modules repository, and tests it in an application in a worktree of another repository. Add a **Current Worktree** Repository to the application's worktree that points at the folder the module's worktree builds its `.imod` files into. The application then installs the module as it is on the agent's branch:
+
+- your main clone, and the other agents' worktrees, keep using the modules they had.
+- several agents can each test their own version of the same module side by side.
+- nothing needs undoing when the work is done: removing the worktree removes the Repository.
+
+A worktree Repository:
+
+- is never committed, because it's saved in git's private folder for the worktree rather than in the working tree.
+- isn't seen by the main clone or by other worktrees.
+- is deleted by git when the worktree is removed.
+- resolves a relative path from the worktree's root folder.
+
+It's listed and ordered with the Repositories of the other contexts.

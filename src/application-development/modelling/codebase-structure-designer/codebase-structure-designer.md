@@ -36,8 +36,6 @@ Each `Runtime Environment` you model allows Intent Architect to generate a match
 
 This is also what template authors rely on when they call APIs such as `ApplyAppSetting(..., runtimeEnvironment: "Prod")`. The `runtimeEnvironment` value must match a modeled `Runtime Environment` element on the target project, otherwise the request will not be applied to an environment-specific file.
 
-> [!NOTE]
-> If you are configuring environment-specific `appsettings` output from a template or factory extension, see [](xref:module-building.templates-csharp.how-to-update-appsettings-json-files) for the code-side usage.
 
 ## Output Anchors
 

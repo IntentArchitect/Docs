@@ -1,0 +1,9 @@
+items:
+- name: Set up for AI-assisted module building
+  href: set-up-for-ai-module-building/set-up-for-ai-module-building.md
+- name: 'Tutorial: Build your first module with AI'
+  href: build-your-first-module-with-ai/build-your-first-module-with-ai.md
+- name: 'Tutorial: Generate code from your models'
+  href: generate-code-from-your-models/generate-code-from-your-models.md
+- name: 'Tutorial: Generate agent skills from a module'
+  href: generate-agent-skills-from-a-module/generate-agent-skills-from-a-module.md

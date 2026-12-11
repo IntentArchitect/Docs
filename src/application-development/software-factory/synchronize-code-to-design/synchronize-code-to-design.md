@@ -31,7 +31,3 @@ On clicking the icon the Software Factory minimizes, the relevant designer will 
 ![Designer with code synchronized into it](images/synchronize-code-to-design-applied.png)
 
 You can then save and the Software Factory will no longer want to remove those changes from the file.
-
-## See also
-
-- [For Module authors: Implementing reverse synchronization for C# templates](xref:module-building.templates-csharp.synchronize-code-to-design)

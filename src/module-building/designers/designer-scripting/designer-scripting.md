@@ -3,26 +3,25 @@ uid: module-building.designers.designer-scripting
 description: "Intent Architect designer scripting API for automating modelling tasks: ad-hoc scripts, event handlers, context menu scripts, and bulk element creation."
 ---
 
-# Designer Scripting
+# Designer scripting
 
-Designer scripting allows you to automate modeling tasks in Intent Architect's designers through JavaScript-based scripts. Whether you need to create dozens of entities at once, enforce modeling conventions, or generate boilerplate structures, designer scripting can save significant time and ensure consistency across your models.
+A **designer script** is JavaScript that runs inside a designer and changes the design: it creates elements, sets their types, applies stereotypes and creates associations. You can run one, or a module can run one for you:
 
-There are two primary ways to use designer scripting:
+- **Run it yourself** in the **Execute Script** dialog, for one-off bulk changes such as creating a set of entities.
+- **From a context menu option** that a module adds, so developers can run it on the element they right-click.
+- **From an event handler** that a module adds, so it runs when an element or association is created or changed, for example to configure every new entity the same way.
 
-- **Execute Script Dialog**: Run ad-hoc scripts to perform one-time bulk operations or automate repetitive modeling tasks
-- **Event Handlers**: Create automated responses to modeling events (e.g., automatically configure new entities or associations as they're created)
+All three use the same API. Your agent can write scripts for your module's context menu options and event handlers when it builds a [designer extension](xref:module-building.designer-extensions.about-designer-extensions).
 
-Both approaches share the same powerful API that gives you full programmatic access to create, modify, and configure elements in your designers. IntelliSense and inline documentation are available throughout the scripting environment to help you discover available functions and their usage.
+## The Execute Script dialog
 
-## Getting Started with the Execute Script Dialog
-
-Intent Architect includes a scripting editor which can be launched by clicking the Execute Script Dialog button (`</>`) located in the designer toolbar. This editor allows you to write and execute JavaScript scripts directly within your designer environment.
+To open the script editor, select **Execute Script** (`</>`) in the designer's toolbar. Write the script and run it against the open designer.
 
 ![Code Docs in Code Completion Screenshot](images/code-complete-code-docs.png)
 
-You can access detailed documentation by clicking on the small arrow beside each code construct in the IntelliSense dropdown to expand the respective documentation and learn more about the available functions.
+Code completion lists the functions available. Select the arrow beside an item to read its documentation.
 
-### Your First Script
+### Your first script
 
 Here's a simple example that creates a class with five attributes:
 
@@ -44,11 +43,11 @@ This script demonstrates the core concepts:
 - Type IDs (like the string type ID) are used to set data types
 - Elements are created hierarchically (attributes belong to a class)
 
-## Understanding the Basics
+## Understanding the basics
 
 Before diving into more complex examples, it's helpful to understand the key concepts and building blocks available in designer scripting.
 
-### Element Types by Designer
+### Element types by designer
 
 Different designers support different element types. Here are the most common ones:
 
@@ -72,7 +71,7 @@ Different designers support different element types. Here are the most common on
 - Parameter
 - Package (folder)
 
-### Common Type IDs
+### Common type IDs
 
 When setting type references for attributes, parameters, or return types, you'll need to use type IDs. Here are the most commonly used ones:
 
@@ -96,7 +95,15 @@ const intType = "fb0a362d-e9e2-40de-b6ff-5ce8167cbe74";
 const guidType = "6b649125-18ea-48fd-a6ba-0bfff0d8f488";
 ```
 
-### Working with Packages
+You can also give a type by name. `setType` accepts a type name, such as `"string"` or `"Customer"`, and generic types written out, such as `"Dictionary<string,int>"`. `resolveType(name)` returns a type's ID, or `null` if there's no type with that name:
+
+```javascript
+attr.typeReference.setType("string");
+
+const customerTypeId = resolveType("Customer");
+```
+
+### Working with packages
 
 Packages are the containers (folders) that organize elements in your designer. You can find existing packages or create new ones:
 
@@ -109,9 +116,41 @@ let domainPackage = getPackages().find(p => p.name === "Domain");
 
 // Use the first package as default if target not found
 let targetPackage = getPackages().find(p => p.name === "MyPackage") || getPackages()[0];
+
+// Find a package by name or ID (null if there's none)
+let ordersPackage = lookupPackage("Orders");
 ```
 
-### Printing to the Console
+You can also add, load and unload packages. These functions are asynchronous, so `await` them:
+
+| Function | What it does |
+|----------|--------------|
+| `createPackage(name, packageType?)` | Creates a package, as **New Package** does. |
+| `getUnloadedPackages()` | Lists the designer's packages that are on disk but not loaded. |
+| `loadPackage(pathOrId)` | Loads a package, as **Add existing package** does. |
+| `unloadPackage(nameOrId)` | Unloads a package. Its file stays on disk. |
+
+### Finding elements
+
+These functions search the loaded packages:
+
+| Function | Returns |
+|----------|---------|
+| `lookup(id)` or `lookupById(id)` | The element with that ID. |
+| `lookupByName(name, specialization?)` | The one element with that name, or `null`. Throws if more than one matches. |
+| `lookupByPath(path)` | The element at a `/`-separated path, such as `"Orders/Entities/Order"`, or `null`. |
+| `findElementsByName(name, specialization?)` | Every element with that name. |
+| `findElements(criteria)` | Every element that matches `name`, `nameContains`, `specialization` or `parentPath`. |
+| `lookupTypesOf(specialization)` | Every element of that type, such as `"Class"`. |
+
+Names are matched without regard to case. Packages aren't elements: find them with `lookupPackage`.
+
+```javascript
+let order = lookupByName("Order", "Class");
+let auditable = findElements({ nameContains: "Audit", specialization: "Class" });
+```
+
+### Printing to the console
 
 When running scripts in the Execute Script dialog you can write messages and inspect objects using `console.log`. The output is shown in the [Task Output Console](xref:release-notes.intent-architect-v4.3#task-output-console) in Intent Architect. For complex objects use `JSON.stringify` to get a readable JSON representation.
 
@@ -145,7 +184,7 @@ targetPackage = {"specializationId":"1a824508-4623-45d9-accc-f572091ade5a","spec
 This mirrors the example screenshots in the editor: objects printed as JSON, `undefined` printed when a find returns nothing, and the selected fallback package printed when the named package is not found.
 
 
-### Creating Elements and Setting Types
+### Creating elements and setting types
 
 The basic pattern for creating elements is:
 
@@ -165,7 +204,26 @@ myAttribute.typeReference.setType(stringTypeId);
 
 ```
 
-### Working with Stereotypes
+You don't need the parent's ID. `createElementUnder` takes the parent as a path, an element or a package, and a package's `addChild` creates an element directly in it:
+
+```javascript
+let order = createElementUnder("Orders/Entities", "Class", "Order");
+let product = lookupPackage("Orders").addChild("Class", "Product");
+```
+
+`createAssociation(type, sourceId, targetId, options)` draws an association. Set how many of each end there are with `sourceMultiplicity` and `targetMultiplicity`, as `"1"`, `"0..1"`, `"1..*"` or `"0..*"`:
+
+```javascript
+let orderLine = createElementUnder("Orders/Entities", "Class", "OrderLine");
+
+// An order has one or more order lines
+createAssociation("Association", order.id, orderLine.id, {
+    sourceMultiplicity: "1",
+    targetMultiplicity: "1..*"
+});
+```
+
+### Working with stereotypes
 
 Stereotypes provide a way to extend elements with additional metadata and properties. The scripting API gives you full access to check, retrieve, and modify stereotype information on elements.
 
@@ -257,11 +315,49 @@ if (element.hasStereotype("Value Object")) {
 }
 ```
 
-## Practical Examples: Ad-hoc Scripts
+### Working with diagrams
+
+| Function | What it does |
+|----------|--------------|
+| `getCurrentDiagram()` | Returns the diagram that's open. |
+| `element.openDiagram()` | Opens the element's diagram and makes it the current one. `await` it. |
+| `selectElement(id)`, `selectElements(ids)` | Selects elements on the open diagram. |
+| `showDynamicDiagram(elements, options?)` | Opens an unsaved diagram of the elements and their neighbours, laid out for you. Pass `highlightIds` to fade everything else. `await` it. |
+
+### Naming helpers
+
+These functions change the form of a name, for example to name a DTO after an entity:
+
+| Function | `"order line"` becomes |
+|----------|------------------------|
+| `toPascalCase` | `OrderLine` |
+| `toCamelCase` | `orderLine` |
+| `toKebabCase` | `order-line` |
+| `toSnakeCase` | `order_line` |
+| `toTitleCase` | `Order Line` |
+| `toSentenceCase` | `Order line` |
+| `pluralize` | `order lines` |
+
+`singularize` does the opposite of `pluralize`, and `removePrefix(name, ...prefixes)` and `removeSuffix(name, ...suffixes)` trim a name, such as `removeSuffix("CustomerDto", "Dto")`.
+
+### Other functions
+
+| Function | What it does |
+|----------|--------------|
+| `dialogService` | Shows messages, asks for confirmation and opens forms. See [Gathering user input with dynamic forms](#gathering-user-input-with-dynamic-forms). |
+| `application` | The application, with its name, ID, settings and installed modules. `application.isModuleInstalled(id)` checks for a module. |
+| `userSettings` | Saves and reads values in the user's settings, such as a choice to remember between runs. |
+| `promptIfUnsavedChangesAsync()` | Asks the user to save unsaved changes. Returns `false` if they cancel. |
+| `copyToClipboard(text)` | Copies text to the clipboard. |
+| `navigateToDesigner(designerId, options?)` | Opens another designer, and can select an element and run a script there. |
+| `executeModuleTask(taskTypeId, ...args)` | Runs a module task, code in a module that the script can call, and returns its result. |
+| `createAIModelingTask(task)` | Opens a new chat with the AI agent, with your instructions and the elements to work on, and starts it. |
+
+## Practical examples: ad-hoc scripts
 
 The following examples demonstrate common scenarios where ad-hoc scripts can save significant time. You can copy these examples and adapt them to your needs.
 
-### Bulk Domain Model Creation
+### Bulk domain model creation
 
 This example creates a complete e-commerce domain model with multiple entities and different relationship types. This is useful when you need to quickly scaffold a domain model based on existing documentation or requirements.
 
@@ -292,9 +388,6 @@ let orderItem = createElement("Class", "OrderItem", domainPackage.id);
 let product = createElement("Class", "Product", domainPackage.id);
 
 // Add attributes to each entity
-// Use (or create) a DTO package to hold generated DTOs
-// (fall back to the first package if a dedicated DTOs package doesn't exist)
-let dtosPackage = getPackages().find(p => p.name === "DTOs") || getPackages()[0];
 addAttributes(customer, [
     { name: "Name", type: stringType },
     { name: "Email", type: stringType }
@@ -314,28 +407,34 @@ addAttributes(product, [
     { name: "Name", type: stringType }
 ]);
 
-// Create relationships with different patterns:
+// Create relationships, setting how many of each end there are
 
-// 1. Aggregate: Customer -> Orders (defaults to 1-to-many aggregate relationship)
-createAssociation("Association", customer.id, order.id);
+// 1. A customer places many orders
+createAssociation("Association", customer.id, order.id, {
+    sourceMultiplicity: "0..1",
+    targetMultiplicity: "0..*"
+});
 
-// 2. Composition: Order -> OrderItems (1-to-many composite - OrderItem can't exist without Order)
-// Key: Use getOtherEnd() to configure both sides for composite relationships
-let orderItemAssoc = createAssociation("Association", order.id, orderItem.id);
-orderItemAssoc.getOtherEnd().typeReference.setIsCollection(false); // Order side (one)
-orderItemAssoc.typeReference.setIsCollection(true); // OrderItem side (many)
+// 2. An order owns its order items, which can't exist without it
+createAssociation("Association", order.id, orderItem.id, {
+    sourceMultiplicity: "1",
+    targetMultiplicity: "1..*"
+});
 
-// 3. Reference: OrderItem -> Product (many-to-1 reference - Product exists independently)
-createAssociation("Association", orderItem.id, product.id);
+// 3. Each order item refers to one product, which exists on its own
+createAssociation("Association", orderItem.id, product.id, {
+    sourceMultiplicity: "0..*",
+    targetMultiplicity: "1"
+});
 
-await dialogService.info("Created e-commerce domain model with proper relationship types!");
+await dialogService.info("Created the e-commerce domain model.");
 ```
 
 Once created, you can drag them onto the diagram to resemble this:
 
 ![Bulk domain element creation](images/bulk-domain-element-creation.png)
 
-### Gathering User Input with Dynamic Forms
+### Gathering user input with dynamic forms
 
 When you need to make your scripts more flexible and reusable, you can prompt users for input using dynamic forms. This example shows how to create a configurable entity generator that asks users what entities to create and what common fields to add.
 
@@ -414,7 +513,7 @@ entityNames.forEach(name => {
 await dialogService.info(`Successfully created ${entityNames.length} entities!`);
 ```
 
-### Service Layer Generation
+### Service layer generation
 
 This example generates CRUD (Create, Read, Update, Delete) operations for existing domain entities. This is particularly useful when you've modeled your domain and need to quickly create a corresponding service layer.
 
@@ -476,7 +575,7 @@ domainClasses.forEach(domainClass => {
 });
 ```
 
-### Command/Query Pattern Generator
+### Command/query pattern generator
 
 If you're following the CQRS (Command Query Responsibility Segregation) pattern, this script can automatically generate Commands and Queries from existing Service Operations. It analyzes operation names to determine whether to create a Command or Query and copies parameters as DTO fields.
 
@@ -539,17 +638,17 @@ services.forEach(service => {
 await dialogService.info("Commands and Queries generated successfully!");
 ```
 
-## Working with Advanced Mappings
+## Working with advanced mappings
 
 For scenarios beyond basic element creation and modification, Intent Architect also supports programmatically creating **Advanced Mappings** - declarative configurations that define data transformation paths between model elements. This is particularly useful when generating CRUD operations that need sophisticated mapping logic.
 
 See [Scripting Advanced Mappings](xref:module-building.designers.designer-scripting-advanced-mappings) for detailed examples of creating Invocation Mappings, Data Mappings, and Filter Mappings programmatically.
 
-## Configuring Scripts in the Module Builder
+## Configuring scripts in the Module Builder
 
-While the Execute Script Dialog is great for one-off scripting, creating reusable scripts as part of a module requires configuration in the [Module Builder](xref:module-building.about-the-module-builder). This section covers how to set up scripts that persist as part of your module and are automatically available to users.
+While the Execute Script Dialog is great for one-off scripting, creating reusable scripts as part of a module requires configuration in the [Module Builder](xref:module-building.how-module-building-works). This section covers how to set up scripts that persist as part of your module and are automatically available to users.
 
-### Designer Settings for Script Configuration
+### Designer settings for script configuration
 
 When configuring context menu scripts and event handlers in the Module Builder, you need to ensure the designer is properly configured to support scripting:
 
@@ -557,7 +656,7 @@ When configuring context menu scripts and event handlers in the Module Builder, 
 2. **Add Element or Association Extensions** to define where scripts can be configured
 3. **Configure event handlers** on specific events (e.g., `On Created`, `On Changed`, etc.)
 
-### Example: Setting up a Designer Extension with Script Support
+### Example: Setting up a designer extension with script support
 
 In the Module Builder designer, you can extend an existing designer element to add script support:
 
@@ -570,15 +669,17 @@ Key steps:
 
 The scripts you configure here become part of your module and will automatically execute when users interact with the designer in their Intent Architect applications.
 
+To share functions between scripts, put them in a **Script** element and add it to the **Dependencies** of each script, event handler or menu option that uses them. Intent Architect runs the dependency's code first. See [Dependencies](xref:module-building.designers.designer-modelling#dependencies).
+
 > [!NOTE]
 >
 > Scripts configured in the Module Builder are deployed as part of your module and execute automatically for all users who have the module installed. This is different from ad-hoc scripts in the Execute Script Dialog, which are one-time operations.
 
-## Context Menu Scripts
+## Context menu scripts
 
 Context menu scripts allow users to manually trigger JavaScript operations directly from the designer UI. These scripts are invoked through right-click context menus on elements, associations, or packages, providing a way to automate modeling tasks on demand.
 
-### Adding a Context Menu Script Option
+### Adding a context menu script option
 
 To add a context menu script option in the Module Builder:
 
@@ -594,7 +695,7 @@ Here's how you might add a context menu option to the `Class` element in the Dom
 
 When a user right-clicks a Class element, they'll see your custom script option in the context menu. Clicking it will execute your JavaScript.
 
-### Accessing Elements in Context Menu Scripts
+### Accessing elements in context menu scripts
 
 In a context menu script, you have access to the element that was right-clicked through the `element` variable:
 
@@ -647,7 +748,7 @@ if (stereotype) {
 await dialogService.info(`Applied ${cacheableStereotype} to ${element.getName()} with 5-minute cache duration`);
 ```
 
-## Event-Driven Automation
+## Event-driven automation
 
 While ad-hoc scripts are great for one-time operations, event handlers allow you to automate responses to modeling actions. Event handlers run automatically when specific events occur, such as when an element is created, modified, or when an association is drawn.
 
@@ -658,9 +759,9 @@ Event handlers are particularly useful for:
 - Applying stereotypes and metadata consistently
 
 > [!NOTE]
-> Event handlers are created in the Module Builder designer and become part of a module. This section assumes you're familiar with basic module building concepts. See [Module Builder overview](xref:module-building.about-the-module-builder) for conceptual background.
+> Event handlers are created in the Module Builder designer and become part of a module. This section assumes you're familiar with basic module building concepts. See [Module Builder overview](xref:module-building.how-module-building-works) for conceptual background.
 
-### Element Event Handlers
+### Element event handlers
 
 Element event handlers execute when an element is created or modified. This example shows how to automatically manage a "soft delete" pattern by adding or removing an `IsDeleted` attribute based on whether a stereotype is applied.
 
@@ -694,7 +795,7 @@ In this JavaScript example, the script activates when a Class element is modifie
 - When a Class has a Soft Delete stereotype applied, it adds an `IsDeleted` attribute of boolean type, marked with soft-delete metadata
 - When the Soft Delete stereotype is removed, it searches for any attribute with soft-delete metadata and deletes it from the Class
 
-### Auto-Configuring New Entities
+### Auto-configuring new entities
 
 This example shows how to automatically add common attributes (like Id, CreatedDate, UpdatedDate) whenever a new entity is created. This ensures consistency across your domain model without manual repetition.
 
@@ -723,7 +824,7 @@ if (element.specialization === "Class") {
 }
 ```
 
-### Association Event Handlers
+### Association event handlers
 
 Association event handlers execute when associations (relationships) are created between elements. This is useful for automatically configuring relationship properties based on conventions or element types.
 
@@ -748,7 +849,7 @@ This script gets executed when an association is created and turns it into a 1-t
 
 ### Auto-configuring association properties by aggregate semantics
 
-Rather than relying on literal type names, this example shows a more robust approach: determine whether an element is an aggregate root (no other entity composes it) or a value object (specialization `Value Object`), and apply relationship semantics accordingly.
+Rather than relying on literal type names, this example works from the design itself: determine whether an element is an aggregate root (no other entity composes it) or a value object (specialization `Value Object`), and apply relationship semantics accordingly.
 
 Installed as: Association Event Handler on the `Association` element's `On Created` event.
 
@@ -786,6 +887,6 @@ association.typeReference.setIsCollection(false);
 association.typeReference.setIsNullable(true);
 ```
 
-## Full API Documentation
+## Full API documentation
 
-Complete API documentation with IntelliSense is available in the built-in script editor. For the full TypeScript definitions, see the [GitHub repository](https://github.com/IntentArchitect/Intent.Modules/tree/development/DesignerMacros/typings).
+Code completion in the script editor documents every function in your version of Intent Architect, and is the most current reference. TypeScript definitions are also in the [GitHub repository](https://github.com/IntentArchitect/Intent.Modules/tree/development/DesignerMacros/typings), for writing scripts in your own editor, but they may lag behind the latest version.

@@ -84,7 +84,7 @@ Available from:
 
 ### Creation of Solution Folders for templates with relative output paths
 
-When a template's `Template Output` (including those of [static content templates](xref:module-building.templates-general.how-to-generate-static-files)) is placed in a Solution Folder in the Visual Studio Designer and its relative output is in a sub-folder, corresponding [Solution Folders](https://learn.microsoft.com/visualstudio/ide/solutions-and-projects-in-visual-studio#solution-folder) are now created in the `.sln` file.
+When a template's `Template Output` (including those of static content templates) is placed in a Solution Folder in the Visual Studio Designer and its relative output is in a sub-folder, corresponding [Solution Folders](https://learn.microsoft.com/visualstudio/ide/solutions-and-projects-in-visual-studio#solution-folder) are now created in the `.sln` file.
 
 Available from:
 
