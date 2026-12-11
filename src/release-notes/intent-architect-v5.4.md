@@ -5,11 +5,11 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
-<!-- 5.4.8: covers publish/client/5.4.7..3592b96632 (not yet tagged). -->
+<!-- 5.4.8: covers publish/client/5.4.7..dc4dc4c8a1 (not yet tagged). -->
 
 ## Version 5.4.8
 
-With the year winding down, the focus is shifting to 5.5 and beyond. This release is a small maintenance update, with improvements to chats that use extra folders and to rebasing, and fixes for Open in IDE, the Software Factory and the Specs panel.
+With the year winding down, the focus is shifting to 5.5 and beyond. This release is a small maintenance update, with improvements to chats that use extra folders and to rebasing, and fixes for AI chats, GitLab pull requests, Open in IDE, the Software Factory and the Specs panel.
 
 ### Improvements in 5.4.8
 
@@ -19,6 +19,11 @@ With the year winding down, the focus is shifting to 5.5 and beyond. This releas
 
 ### Fixes in 5.4.8
 
+- Fixed: A chat could stay busy for minutes after a turn ended when it had touched many designers.
+- Fixed: An unsent chat shown in the Agents shell could run its first turn in an unrelated solution after Open Folder, and a typed draft carried over from the Agents shell kept that solution.
+- Fixed: Pull Requests for a GitLab repository failed with a 403 "insufficient_scope" when the stored git token lacked the `api` scope. Intent Architect now falls back to the `glab` login and explains the missing scope.
+- Fixed: Every failed Task's tooltip read "Failed to start". It now shows the Task's state, and an unresolvable Compound Task shows its reason as an error notification.
+- Fixed: Opening a revision from File History could show an error toast and a status-bar error.
 - Fixed: Open in IDE opened the `.sln` file as a text file when the IDE was VS Code. It now opens the folder, and the Solution toolbar opens the same file or folder as Solution Explorer.
 - Fixed: A Software Factory run failed with "Failed to find type-reference element" when an Operation returned its own generic type parameter, such as `TProjection`.
 - Fixed: The Specs panel showed "Source changed - re-import" on Intent's own specs, and re-importing a spec written in MDX found no requirements.
