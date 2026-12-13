@@ -16,7 +16,7 @@ table th:first-of-type {
 Intent Architect can run headless: with no windows, signed in with an Organization Access Token (OAT) instead of a person's account, and driven through the [Intent MCP Server](xref:ai.intent-mcp-server). This lets an AI agent on a machine nobody sits at, such as a build agent or an Ubuntu VM, model, generate and build with Intent Architect.
 
 > [!NOTE]
-> Headless mode is supported on Linux with the Intent Architect AppImage, from Intent Architect 5.4.
+> Headless mode is supported on Linux with the Intent Architect AppImage, from Intent Architect 5.4.8.
 
 ## Reasons to run headless
 
