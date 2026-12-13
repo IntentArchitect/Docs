@@ -11,6 +11,9 @@ items:
   - name: Intent MCP Server
     topicUid: ai.intent-mcp-server
 
+  - name: Running Headless
+    topicUid: ai.headless-mode
+
   - name: Agent Context Loading
     topicUid: ai.context-management
     

@@ -23,6 +23,10 @@ The Intent MCP server instructions tell MCP clients that they must check for the
 
 Those instructions list the built-in skills an external agent can carry out with its own file tools, so it can invoke the right skill for the phase of work it is in. Skills that need Intent Architect's chat, such as the `sdd-*` Spec-Driven Development flow, need your agent running in Intent Architect as a [CLI agent](xref:ai.cli-agents).
 
+### Running on a machine with no display
+
+An agent on a build agent or VM can drive a headless Intent Architect, signed in with an Organization Access Token. See [](xref:ai.headless-mode).
+
 ## Example: Building a feature with Claude Code
 
 Suppose you are working on a solution managed by Intent Architect and you ask Claude Code:
