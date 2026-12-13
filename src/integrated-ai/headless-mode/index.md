@@ -26,7 +26,7 @@ Intent Architect can run headless: with no windows, signed in with an Organizati
 
 ## Prerequisites
 
-- **The Intent Architect AppImage** for Linux.
+- **The Intent Architect AppImage** for Linux. See [Downloading the AppImage](#downloading-the-appimage).
 - **Xvfb, xauth and FUSE.** On Ubuntu:
 
   ```bash
@@ -35,6 +35,31 @@ Intent Architect can run headless: with no windows, signed in with an Organizati
 
   On Ubuntu releases before 24.04 the FUSE package is `libfuse2`.
 - **An Organization Access Token that can run headless instances.** See below.
+
+## Downloading the AppImage
+
+`https://updates.intentarchitect.com/latest-final.json` always describes the latest release of Intent Architect, with a download URL for each platform:
+
+```json
+{
+  "version": "5.4.8",
+  "downloadUrls": {
+    "linux": { "x64": "https://cdn.intentarchitect.com/client/v5/intent-architect-v5-5.4.8.AppImage" },
+    "windows": { "x64": "https://cdn.intentarchitect.com/client/v5/Intent%20Architect%20v5%20Setup%205.4.8.exe" },
+    "macos": { "universal": "https://cdn.intentarchitect.com/client/v5/Intent%20Architect%20v5-5.4.8-universal.dmg" }
+  }
+}
+```
+
+To download the latest AppImage and make it executable (this uses `jq`, which on Ubuntu is installed with `sudo apt-get install jq`):
+
+```bash
+url=$(curl -fsSL https://updates.intentarchitect.com/latest-final.json | jq -r '.downloadUrls.linux.x64')
+curl -fL -o intent-architect.AppImage "$url"
+chmod +x intent-architect.AppImage
+```
+
+Running this again later replaces the AppImage with the newest release.
 
 ## Getting an Organization Access Token
 
