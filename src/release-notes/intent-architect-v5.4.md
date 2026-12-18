@@ -5,9 +5,38 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
-<!-- 5.4.8: covers publish/client/5.4.7..dc4dc4c8a1 (not yet tagged). -->
+<!-- 5.4.9: covers publish/client/5.4.8..23d2a331d1 (not yet tagged). -->
+
+## Version 5.4.9
+
+This release is a maintenance update focused on stability, with fixes for AI chats, designer saves and error messages, and improvements to pull request reviews and spec gates for MCP clients.
+
+### Improvements in 5.4.9
+
+- Improvement: Staged pull request review comments can now be replied to, and are included when addressing the review with AI, before the review is submitted.
+- Improvement: Plain MCP clients can now run the spec tools without an Intent Architect chat, with their spec gates approved from the Specs panel.
+- Improvement: When a plain MCP client is waiting on a spec approval, Intent Architect opens the artifact's diff, asks for attention and shows that the client is waiting for a decision.
+- Improvement: The branch menu's Push names the upstream branch when it has a different name, such as `origin/main`.
+
+### Fixes in 5.4.9
+
+- Fixed: An AI agent running only through the connector Intent Architect installs, with no CLI on the PATH, showed as not connected at every startup and after connector updates, so it had to be reconnected each time.
+- Fixed: Stopping an AI turn and quickly sending another message could cancel the new turn.
+- Fixed: Leaving a chat kept it locked to that Intent Architect instance for the rest of the session, so other instances showed it as "Open in another Intent Architect instance".
+- Fixed: A chat started in a new worktree could later run in its original folder instead of the worktree.
+- Fixed: While the "An internal message failed" dialog was open, AI agents couldn't use designers until it was closed, even after the slow operation had finished.
+- Fixed: Saving a designer could be slow, and show the "An internal message failed" dialog, while the Agents shell was busy.
+- Fixed: Closing a designer tab didn't save the designer's layout.
+- Fixed: The status bar, toasts and alerts could show raw exception text, HTTP status codes or request URLs instead of the error's own message.
+- Fixed: Pull Requests for a GitLab repository could show an error on the first launch until Refresh was clicked.
+- Fixed: Advancing a spec phase from the Specs panel could ask for the same approval again.
+- Fixed: `write_spec` could fail with a "Collection was modified" error while an agent's turn was running.
+
+<!-- 5.4.8: covers publish/client/5.4.7..06eaedc8f8 (tagged publish/client/5.4.8). -->
 
 ## Version 5.4.8
+
+_Released 2026-12-11._
 
 With the year winding down, the focus is shifting to 5.5 and beyond. This release is a small maintenance update, with improvements to chats that use extra folders and to rebasing, and fixes for AI chats, GitLab pull requests, Open in IDE, the Software Factory and the Specs panel.
 
