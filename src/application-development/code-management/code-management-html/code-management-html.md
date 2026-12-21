@@ -115,7 +115,7 @@ The weaver pairs each generated element with an existing one:
 2. Otherwise by `id`.
 3. Otherwise by its position among its parent's children of the same tag, for example the second `<li>`.
 
-An `intent-id` or `id` is looked up across the whole file, not just under the parent, so keep them unique. Matching by position breaks when elements are added or removed before it. Give every element whose parent adds, replaces or removes children an `intent-id` or `id`.
+An `intent-id` or `id` is looked up across the whole file, not just under the parent, so keep them unique. If the match is somewhere else in the file, that element is replaced where it is, and nothing is added under the parent. Matching by position breaks when elements are added or removed before it. Give every element whose parent adds, replaces or removes children an `intent-id` or `id`.
 
 ## Replacing and merging
 
@@ -126,6 +126,7 @@ Text is never merged on its own. An element's text changes only when the whole e
 ## Things to know
 
 - The `intent-*` attributes stay in the file and in the HTML that's served.
+- When an element allows removal (`intent-manage` with no value or with `remove`, or `intent-can-remove`), comments and loose text directly inside it are removed on every run, even when no element is. To keep them, put them inside a child that has `intent-ignore`, or inside an element that doesn't allow removal.
 - An instruction's value is ignored, except for `intent-manage`. `intent-ignore="false"` still ignores the element.
 - `intent-manage` with any value other than empty grants only the actions its value names. `intent-manage="true"` grants nothing, so it behaves like no instruction.
 - The action names in `intent-manage` are matched as parts of the value, so `intent-manage="no-remove"` allows removal.
