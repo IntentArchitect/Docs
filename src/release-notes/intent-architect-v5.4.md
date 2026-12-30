@@ -5,7 +5,7 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
-<!-- 5.4.9: covers publish/client/5.4.8..23d2a331d1 (not yet tagged). -->
+<!-- 5.4.9: covers publish/client/5.4.8..e165adfe52 (tagged publish/client/5.4.9-pre.1), plus ADO-2856 (edbd1ec39e). -->
 
 ## Version 5.4.9
 
@@ -13,6 +13,7 @@ This release is a maintenance update focused on stability, with fixes for AI cha
 
 ### Improvements in 5.4.9
 
+- Improvement: With Claude Code, the Opus and Sonnet model choices now use Claude Opus 5.6 and Sonnet 5.6.
 - Improvement: Staged pull request review comments can now be replied to, and are included when addressing the review with AI, before the review is submitted.
 - Improvement: Plain MCP clients can now run the spec tools without an Intent Architect chat, with their spec gates approved from the Specs panel.
 - Improvement: When a plain MCP client is waiting on a spec approval, Intent Architect opens the artifact's diff, asks for attention and shows that the client is waiting for a decision.
@@ -31,6 +32,10 @@ This release is a maintenance update focused on stability, with fixes for AI cha
 - Fixed: Pull Requests for a GitLab repository could show an error on the first launch until Refresh was clicked.
 - Fixed: Advancing a spec phase from the Specs panel could ask for the same approval again.
 - Fixed: `write_spec` could fail with a "Collection was modified" error while an agent's turn was running.
+- Fixed: A long todo list, once expanded in an AI chat, could push its header out of view so that it couldn't be collapsed, or push the message box off the bottom of the window.
+- Fixed: Choosing Bypass between AI turns could be forgotten, so that approval cards appeared again, for example from a sub-agent that was still running.
+- Fixed: Saving settings could remove settings that a newer version of Intent Architect had saved, such as a 5.5 pre-release.
+- Fixed: A designer could reload after Intent Architect's own save, as though its files had been changed externally, for example in the middle of an AI agent's change.
 
 <!-- 5.4.8: covers publish/client/5.4.7..06eaedc8f8 (tagged publish/client/5.4.8). -->
 
