@@ -29,7 +29,7 @@ When you move your module to a newer SDK, or to newer versions of the modules it
 Two settings decide which Intent Architect versions your module works with:
 
 - **The SDK version** in your `.csproj` sets the oldest Intent Architect version your module can run on. Each SDK version needs at least the Intent Architect version listed in [the tables below](#minimum-intent-architect-version-for-each-sdk).
-- **`supportedClientVersions`** in your `.imodspec` is the range of Intent Architect versions you declare, such as `[5.1.0-a,6.0.0)`. Intent Architect hides your module from versions outside that range. See [](xref:module-building.module-manifest).
+- **`supportedClientVersions`** in your `.imodspec` is the range of Intent Architect versions you declare, such as `[5.1.0-a,7.0.0-a)`. Intent Architect hides your module from versions outside that range. See [](xref:module-building.module-manifest).
 
 Keep them in step. When you run the Software Factory on your module, it checks that the lower bound of `supportedClientVersions` is at least the version your SDK needs, and reports an error if it isn't.
 
@@ -61,6 +61,7 @@ The [Intent.SoftwareFactory.SDK](https://www.nuget.org/packages/Intent.SoftwareF
 
 |SDK version   |Minimum required Intent Architect version|
 |--------------|-----------------------------------------|
+|3.18.0        |6.0.0-a|
 |3.17.0        |5.4.2-a|
 |3.16.0        |5.4.1-a|
 |3.15.0        |5.1.0-a|

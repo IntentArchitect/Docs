@@ -17,7 +17,7 @@ The Module Builder writes most of the manifest for you each time you run the Sof
 |----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`                       | The module's identifier, such as `Acme.Modules`. It must be unique.                                                                                                               |
 | `version`                  | The module's version. See [Share and install modules](xref:module-building.module-distribution) for when to raise it.                                                              |
-| `supportedClientVersions`  | The range of Intent Architect versions the module works with, such as `[5.1.0-a,6.0.0)`. Intent Architect hides the module from versions outside it.                                |
+| `supportedClientVersions`  | The range of Intent Architect versions the module works with, such as `[5.1.0-a,7.0.0-a)`. Intent Architect hides the module from versions outside it.                                |
 | `summary`                  | A one-line description, shown in the module list.                                                                                                                                 |
 | `description`              | A longer description, shown in the module's details.                                                                                                                              |
 | `authors`                  | Who wrote the module.                                                                                                                                                             |
@@ -102,7 +102,7 @@ A manifest, with long sections shortened to `...`:
 <package>
   <id>Acme.Modules</id>
   <version>1.11.0</version>
-  <supportedClientVersions>[5.1.0-a,6.0.0)</supportedClientVersions>
+  <supportedClientVersions>[5.1.0-a,7.0.0-a)</supportedClientVersions>
   <summary>Acme's patterns for Intent Architect applications.</summary>
   <description>Acme's patterns for Intent Architect applications.</description>
   <authors>Acme</authors>
