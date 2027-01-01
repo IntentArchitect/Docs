@@ -16,13 +16,29 @@ Intent Architect runs locally on your machine, no cloud dependencies, no lock-in
 
 If you haven't yet done so, [create an account](https://intentarchitect.com/signup).
 
-### 2️⃣ Download
+### 2️⃣ Download and install
 
-Download the app from our [website](https://intentarchitect.com/#/downloads).
+Download the app from our [website](https://intentarchitect.com/#/downloads) and install it, or use a package manager.
 
-### 3️⃣ Install
+On Windows, with [WinGet](https://learn.microsoft.com/windows/package-manager/winget/):
 
-Install the app.
+```powershell
+winget install IntentArchitect.IntentArchitect
+```
+
+On Windows, with [Chocolatey](https://chocolatey.org/):
+
+```powershell
+choco install intent-architect
+```
+
+On macOS, with [Homebrew](https://brew.sh/):
+
+```bash
+brew install --cask intentarchitect/tap/intent-architect
+```
+
+However you install it, Intent Architect keeps itself up to date.
 
 🚀 You’re all set! Next, [make your first change with the AI](xref:how-to.make-your-first-change): open your code, pick an AI, and get a change reviewed and committed.
 

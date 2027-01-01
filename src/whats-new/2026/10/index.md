@@ -174,12 +174,12 @@ Available from:
 
 ### Install with Homebrew or Chocolatey
 
-Stable releases of Intent Architect are now published to Homebrew, as the `intent-architect@5` cask in the `IntentArchitect/homebrew-tap` tap, and to the Chocolatey Community Repository as `intent-architect`, so you can install and update Intent Architect with the package manager you already use.
+Stable releases of Intent Architect are now published to Homebrew, as the `intent-architect` cask in the `IntentArchitect/homebrew-tap` tap, and to the Chocolatey Community Repository as `intent-architect`, so you can install and update Intent Architect with the package manager you already use.
 
 On macOS:
 
 ```bash
-brew install --cask intentarchitect/tap/intent-architect@5
+brew install --cask intentarchitect/tap/intent-architect
 ```
 
 On Windows:
