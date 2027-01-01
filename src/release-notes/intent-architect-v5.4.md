@@ -5,11 +5,11 @@ description: "Intent Architect 5.4 release notes: solution-wide find and replace
 
 # Release notes: Intent Architect version 5.4
 
-<!-- 5.4.9: covers publish/client/5.4.8..e165adfe52 (tagged publish/client/5.4.9-pre.1), plus ADO-2856 (edbd1ec39e). -->
+<!-- 5.4.9: covers publish/client/5.4.8..64b1101cad (release/5.4.x, after publish/client/5.4.9-pre.2). -->
 
 ## Version 5.4.9
 
-This release is a maintenance update focused on stability, with fixes for AI chats, designer saves and error messages, and improvements to pull request reviews and spec gates for MCP clients.
+This release is a maintenance update with a security fix, fixes for AI chats, designer saves and error messages, and improvements to pull request reviews and spec gates for MCP clients.
 
 ### Improvements in 5.4.9
 
@@ -21,6 +21,7 @@ This release is a maintenance update focused on stability, with fixes for AI cha
 
 ### Fixes in 5.4.9
 
+- Fixed: A deviation could lose its date and approval although the customization hadn't changed, for example after a pull, a branch switch or applying a staged change.
 - Fixed: An AI agent running only through the connector Intent Architect installs, with no CLI on the PATH, showed as not connected at every startup and after connector updates, so it had to be reconnected each time.
 - Fixed: Stopping an AI turn and quickly sending another message could cancel the new turn.
 - Fixed: Leaving a chat kept it locked to that Intent Architect instance for the rest of the session, so other instances showed it as "Open in another Intent Architect instance".
@@ -36,6 +37,7 @@ This release is a maintenance update focused on stability, with fixes for AI cha
 - Fixed: Choosing Bypass between AI turns could be forgotten, so that approval cards appeared again, for example from a sub-agent that was still running.
 - Fixed: Saving settings could remove settings that a newer version of Intent Architect had saved, such as a 5.5 pre-release.
 - Fixed: A designer could reload after Intent Architect's own save, as though its files had been changed externally, for example in the middle of an AI agent's change.
+- Fixed: A module's release notes or icon could run commands on a user's machine. On the Intent Architect Module Server, only Intent Architect could publish public modules, and publishing private organization modules was restricted by organization access tokens. Thanks to [kta1kri](https://github.com/kta1kri) for reporting it.
 
 <!-- 5.4.8: covers publish/client/5.4.7..06eaedc8f8 (tagged publish/client/5.4.8). -->
 
